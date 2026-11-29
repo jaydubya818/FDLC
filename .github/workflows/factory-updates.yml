@@ -107,6 +107,15 @@ jobs:
       revision: ${{ steps.merge.outputs.revision || steps.recover.outputs.revision }}
       base: ${{ steps.open.outputs.base || steps.recover.outputs.base }}
     steps:
+      - name: Check protected credentials before changing the repository
+        env:
+          SOURCE_READY: ${{ needs.research.outputs.recorded == 'true' || secrets.FDLC_PR_TOKEN != '' }}
+          RELEASE_READY: ${{ secrets.FDLC_VERCEL_TOKEN != '' }}
+        run: |
+          if [[ "$SOURCE_READY" != true || "$RELEASE_READY" != true ]]; then
+            echo "::error::Check the fdlc-daily-updates environment. Pull request ready=$SOURCE_READY. Vercel publishing ready=$RELEASE_READY."
+            exit 1
+          fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
