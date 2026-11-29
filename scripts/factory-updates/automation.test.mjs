@@ -6,6 +6,7 @@ import { render, recordPath, topicTags } from "./apply.mjs";
 import { createRequire } from "node:module";
 import { canonical, datedReleases, evidenceConcern, sourcePassages } from "./sources.mjs";
 import { uploadedSourceDigests } from "./verify.mjs";
+import { requestEditorial } from "./editorial.mjs";
 
 const source=await readFile(new URL("../../data/factory-updates.ts",import.meta.url),"utf8");
 const day=factoryUpdatesReviewed;
@@ -85,4 +86,22 @@ test("editorial checks preserve units, comparison limits, and source evidence", 
   assert.match(verify("The authors reported 32 percentage points."), /Quantity or unit/);
   assert.match(verify("The smaller model was less accurate."), /Unresolved comparison/);
   assert.match(verify("The researchers compared review methods.", "Try CVE-2000-12345."), /Named vulnerability/);
+});
+
+test("a slow local editorial request retries the same input once without credentials", () => {
+  const payload = {messages: [{role: "user", content: "fixture"}]};
+  const calls = [];
+  const response = requestEditorial(payload, (program, args, options) => {
+    calls.push(options.input);
+    assert.equal(program, "curl");
+    assert.equal(args.at(-1), "http://127.0.0.1:8091/v1/chat/completions");
+    assert.equal(args[args.indexOf("--max-time") + 1], "600");
+    assert.deepEqual(Object.keys(options.env), ["PATH"]);
+    return calls.length === 1 ? {status: 28} : {status: 0, stdout: '{"choices":[]}'};
+  });
+  assert.deepEqual(response, {choices: []});
+  assert.deepEqual(calls, [JSON.stringify(payload), JSON.stringify(payload)]);
+  let attempts = 0;
+  assert.throws(() => requestEditorial(payload, () => { attempts++; return {status: 28}; }), /failed \(28\)/);
+  assert.equal(attempts, 2);
 });
