@@ -30,7 +30,7 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-11-28";
+export const factoryUpdatesReviewed = "2026-11-29";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
   {
@@ -182,6 +182,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["skills", "permissions", "audit records"],
   },
   {
+    id: "vise-skill-revision-from-tool-code",
+    date: "2026-11-24",
+    title: "VISE uses tool code to find missing steps in agent skills",
+    source: "Yuxuan Liu and colleagues",
+    url: "https://arxiv.org/abs/2611.32480v1",
+    summary: "In a preprint, Liu and colleagues describe comparing a tool’s implementation with its instructions and an execution trace. VISE proposes edits to the skill and ties each edit to the tool behavior that motivated it. The authors report higher average task success on two skill benchmarks.",
+    whyItMatters: "Skills: take a failed run where the tool returned a value the next step needed. Trace that value through the tool code, revise the missing instruction, and rerun the same fixture before accepting the edit.",
+    touches: "Skills",
+    tags: ["skill maintenance", "tool contracts", "execution traces"],
+  },
+  {
     id: "langfuse-trace-review-loop",
     date: "2026-11-24",
     kind: "Resource",
@@ -260,6 +271,28 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Policy: include a restart in permission tests. An attempt saved with read-only access should resume with the same file boundaries, even on a worker whose default permits writes.",
     touches: "Policy",
     tags: ["session recovery","sandbox permissions","workspace roots"],
+  },
+  {
+    id: "below-tests-agent-performance-claims",
+    date: "2026-11-23",
+    title: "Below checks the reason an agent gives for a speedup",
+    source: "Yuvraj Sehgal and colleagues",
+    url: "https://arxiv.org/abs/2611.31460v1",
+    summary: "Sehgal and colleagues rebuilt code before and after agent-written performance changes, then compared elapsed time, hardware counters, kernel traces, and outputs. Of the 82 pull requests they analyzed, 32 ran faster and 42 changed their output. Those counts describe different observations in the same sample.",
+    whyItMatters: "Verification: for a patch that claims to eliminate repeated file reads, compare outputs on the same fixture, count reads, and measure elapsed time. Record each result separately so a faster run cannot conceal a behavior change.",
+    touches: "Verification",
+    tags: ["performance claims", "kernel traces", "output equivalence"],
+  },
+  {
+    id: "trajectory-context-independent-code-review",
+    date: "2026-11-23",
+    title: "Reviewers recovered more reference findings with development history",
+    source: "Zijian Luo and colleagues",
+    url: "https://arxiv.org/abs/2611.31316v1",
+    summary: "Luo and colleagues compared independent review agents using a final diff with reviewers that could also inspect the coding agent’s development history. Full history improved recall of reference comments in four of six configurations. The authors also found that simpler views could be competitive and that higher recall could cost more time and tokens.",
+    whyItMatters: "Evidence: review the same past change twice, once with the diff alone and once with a short record of failed attempts and validation results. Score findings against issues known in advance, and record the time and tokens each review consumed.",
+    touches: "Evidence",
+    tags: ["independent review", "development history", "review cost"],
   },
   {
     id: "claude-ship-repair-and-approval-policy",
