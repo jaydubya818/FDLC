@@ -6,6 +6,22 @@ const format = value => new Intl.DateTimeFormat("en-US",{timeZone:"UTC",month:"s
 export const routes=["/","/start","/framework","/factory-engineering","/guide","/deploy/app"];
 export const child = path => path==="/guide" || path==="/deploy/app";
 
+export function uploadedSourceDigests(files) {
+  const source = files.find(node => node.name === "src" && node.type === "directory");
+  const output = files.some(node => node.name === "out" && node.type === "directory");
+  assert.ok(source || !output, "Vercel returned build output without uploaded source");
+  const digests = new Map();
+  function visit(nodes, prefix) {
+    for (const node of nodes) {
+      const path = prefix + node.name;
+      if (node.type === "directory") visit(node.children || [], path + "/");
+      else if (node.type === "file") digests.set(path, node.uid);
+    }
+  }
+  visit(source ? source.children : files, "");
+  return digests;
+}
+
 export function inspectRoute(path, html) {
   const page=parse(html);
   const id=page.querySelector("html")?.getAttribute("data-dpl-id");

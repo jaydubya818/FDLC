@@ -5,6 +5,7 @@ import { factoryUpdates, factoryUpdatesReviewed } from "../../data/factory-updat
 import { render, recordPath, topicTags } from "./apply.mjs";
 import { createRequire } from "node:module";
 import { canonical, datedReleases, sourcePassages } from "./sources.mjs";
+import { uploadedSourceDigests } from "./verify.mjs";
 
 const source=await readFile(new URL("../../data/factory-updates.ts",import.meta.url),"utf8");
 const day=factoryUpdatesReviewed;
@@ -60,4 +61,15 @@ test("tag formatting cannot discard a supported story or introduce unsafe labels
     ["Review", "CI evidence", "Agents"]);
   assert.deepEqual(topicTags(["<script>", "https://example.org", "##", "x".repeat(41)], "Human control"), ["human control"]);
   assert.deepEqual(topicTags([], "unrecognized touchpoint"), []);
+});
+
+test("the deployment receipt checks the uploaded source tree even when build output has the same path", () => {
+  const directory = (name, children) => ({name, type: "directory", children});
+  const data = uid => directory("data", [{name: "factory-updates.ts", type: "file", uid}]);
+  const src = directory("src", [data("source-digest")]);
+  const out = directory("out", [data("build-digest")]);
+  const path = "data/factory-updates.ts";
+  assert.equal(uploadedSourceDigests([out, src]).get(path), "source-digest");
+  assert.equal(uploadedSourceDigests([data("source-digest")]).get(path), "source-digest");
+  assert.throws(() => uploadedSourceDigests([out]), /without uploaded source/);
 });

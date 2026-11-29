@@ -5,7 +5,7 @@ import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { factoryUpdates, factoryUpdatesReviewed } from "../../data/factory-updates.ts";
-import { child, inspectRoute, publicPage, routes, verifyFeed } from "./verify.mjs";
+import { child, inspectRoute, publicPage, routes, uploadedSourceDigests, verifyFeed } from "./verify.mjs";
 import { recordPath } from "./apply.mjs";
 
 const project="prj_MTztpwHj7IeGwuSMUzdcytLjo6zs", team="team_p8z8exJRTGfOPk1GC9vUOpv3";
@@ -98,10 +98,8 @@ if (tree(before.sha)===tree(expected)) {
   assert.equal(stage.sha,expected); assert.equal(stage.autoAssignCustomDomains,false);
   // Match the bytes received by Vercel against the reviewed source for every changed daily file.
   const files=await api("/v6/deployments/"+stage.id+"/files");
-  const flat=new Map();
-  function walk(nodes,prefix="") { for(const n of nodes) {const path=prefix+n.name; if(n.type==="directory")walk(n.children||[],path+"/");else flat.set(path,n.uid);} }
-  walk(files);
-  for(const path of dailyFiles) assert.equal(flat.get(path),createHash("sha1").update(execFileSync("git",["show",expected+":"+path])).digest("hex"),path);
+  const uploaded=uploadedSourceDigests(files);
+  for(const path of dailyFiles) assert.equal(uploaded.get(path),createHash("sha1").update(execFileSync("git",["show",expected+":"+path])).digest("hex"),path);
   assert.equal(verifyFeed(await stagePage(stage.id,"/updates"),factoryUpdates,factoryUpdatesReviewed).id,stage.id);
   const staged=await checkRoutes(path=>stagePage(stage.id,path)); assertComposition(baselineRoutes,staged,stage.id);
   await current(before.id);

@@ -53,6 +53,7 @@ jobs:
     timeout-minutes: 60
     outputs:
       recorded: ${{ steps.date.outputs.recorded }}
+      proposal_name: ${{ steps.date.outputs.proposal_name }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -67,6 +68,7 @@ jobs:
         shell: bash
         run: |
           day=$(TZ=America/Chicago date +%F)
+          echo "proposal_name=research-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           if [[ -f "docs/reviews/$day-factory-updates-cloud.md" ]]; then
             echo 'recorded=true' >> "$GITHUB_OUTPUT"
           else
@@ -87,7 +89,7 @@ jobs:
       - if: steps.date.outputs.recorded == 'false'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: research-${{ github.run_attempt }}
+          name: ${{ steps.date.outputs.proposal_name }}
           path: ${{ runner.temp }}/research/proposal.json
           if-no-files-found: error
           retention-days: 30
@@ -131,7 +133,7 @@ jobs:
       - if: needs.research.outputs.recorded == 'false'
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
-          name: research-${{ github.run_attempt }}
+          name: ${{ needs.research.outputs.proposal_name }}
           path: ${{ runner.temp }}/research
       - if: needs.research.outputs.recorded == 'false'
         id: open
