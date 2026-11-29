@@ -43,6 +43,9 @@ not proof of product availability, security, or performance. Keep the withdrawn 
    with `dateBasis: "reviewed"` and `kind: "Resource"`. Label arguments and
    predictions with `kind: "Perspective"`. Never present discovery as a launch.
 4. Write an original, concise summary. Attribute vendor case studies and results.
+   Use benchmark numbers only when the cited evidence gives the same number
+   and unit. Preserve unresolved comparisons and use owned or synthetic examples
+   when suggesting a verification exercise.
    Explain a specific FDLC implication, leading with the `touches` label. Do not
    turn an individual's prediction into the framework's settled position.
 5. Keep organization-owned specifications, skills, permissions, evidence and

@@ -4,7 +4,7 @@ import test from "node:test";
 import { factoryUpdates, factoryUpdatesReviewed } from "../../data/factory-updates.ts";
 import { render, recordPath, topicTags } from "./apply.mjs";
 import { createRequire } from "node:module";
-import { canonical, datedReleases, sourcePassages } from "./sources.mjs";
+import { canonical, datedReleases, evidenceConcern, sourcePassages } from "./sources.mjs";
 import { uploadedSourceDigests } from "./verify.mjs";
 
 const source=await readFile(new URL("../../data/factory-updates.ts",import.meta.url),"utf8");
@@ -72,4 +72,17 @@ test("the deployment receipt checks the uploaded source tree even when build out
   assert.equal(uploadedSourceDigests([out, src]).get(path), "source-digest");
   assert.equal(uploadedSourceDigests([data("source-digest")]).get(path), "source-digest");
   assert.throws(() => uploadedSourceDigests([out]), /without uploaded source/);
+});
+
+test("editorial checks preserve units, comparison limits, and source evidence", () => {
+  const title = "A study of automated review";
+  const passage = "Using the review history raised recall by 7.32 percentage points.";
+  const source = passage + " The accuracy difference between models is unresolved.";
+  const verify = (summary, implication = "Compare an owned fixture with and without the review history.") =>
+    evidenceConcern({title, summary, implication}, source, title, passage);
+  assert.equal(verify("The authors report a gain of 7.32 percentage points."), null);
+  assert.match(verify("The gain in recall was 7.32%."), /Quantity or unit/);
+  assert.match(verify("The authors reported 32 percentage points."), /Quantity or unit/);
+  assert.match(verify("The smaller model was less accurate."), /Unresolved comparison/);
+  assert.match(verify("The researchers compared review methods.", "Try CVE-2000-12345."), /Named vulnerability/);
 });

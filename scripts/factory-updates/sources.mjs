@@ -46,6 +46,28 @@ export const withdrawn = /zach|software-factory-as-code|aie-code-factory-enginee
 const clean = text => String(text || "").replace(/\s+/g, " ").trim();
 const hostname = url => new URL(url).hostname.toLowerCase().replace(/^www\./, "");
 
+function quantities(text) {
+  const result = new Set();
+  for (const match of text.matchAll(/\b(\d+(?:[.,]\d+)*)(?:\s*(percentage points?\b|percent\b|per cent\b|%))?/gi)) {
+    const unit = (match[2] || "").toLowerCase();
+    result.add(match[1].replaceAll(",", "") + (unit.startsWith("percentage point") ? "pp" : unit ? "%" : ""));
+  }
+  return result;
+}
+
+export function evidenceConcern(draft, source, publisherTitle, passage) {
+  const claim = draft.title + " " + draft.summary;
+  const uncertainty = /\bunresolved\b|\binconclusive\b|\bnot (?:established|shown|significant)\b|\bno significant difference\b/i;
+  const ranking = /\b(?:less|more|least|most|as)\s+accurat(?:e|ely)\b|\b(?:higher|lower|better|worse)\s+accuracy\b|\boutperform(?:s|ed)?\b/i;
+  if (uncertainty.test(source) && ranking.test(claim)) return "Unresolved comparison in source";
+  const supported = quantities(publisherTitle + " " + passage);
+  for (const value of quantities(claim)) {
+    if (!supported.has(value)) return "Quantity or unit outside cited evidence";
+  }
+  if (/\bCVE-\d{4}-\d{4,}\b/i.test(draft.implication)) return "Named vulnerability in proposed exercise";
+  return null;
+}
+
 // Give the editor exact passages to select. Only a publisher's own words can enter the evidence artifact.
 export function sourcePassages(text) {
   const passages=[];
@@ -226,7 +248,7 @@ export async function collect(start, end, archive) {
         try {
           const doc=parse((await fetchSource(url)).body);
           const title=clean(metadata(doc,"citation_title")), text=clean(doc.querySelector("blockquote.abstract")?.text);
-          const authors=doc.querySelectorAll('meta[name="citation_author"]').map(a=>a.getAttribute("content"));
+          const authors=doc.querySelectorAll('meta[name="citation_author"]').map(a=>clean(a.getAttribute("content")).replace(/^([^,]+),\s*([^,]+)$/, "$2 $1"));
           return {title,text,date:iso(metadata(doc,"citation_date")),url,publisher:authors.length>1?authors[0]+" and colleagues":authors[0]||"arXiv authors"};
         } catch(e){(row.articleLimits??=[]).push({url,detail:String(e.message).slice(0,120)});}
       });
