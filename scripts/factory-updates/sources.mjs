@@ -188,12 +188,18 @@ export async function collect(start, end, archive) {
     try { await fn(entry); } catch(e) {entry.status="limited";entry.detail=String(e.message).slice(0,160);}
   }
   const jobs = releases.map(([publisher,repo])=>async()=> {
-    const url="https://api.github.com/repos/"+repo+"/releases?per_page=70";
+    const url="https://api.github.com/repos/"+repo+"/releases?per_page=10";
     await scan(publisher,url,async row=>{
-      const records=JSON.parse((await fetchSource(url)).body); row.items=records.length;
-      for(const r of records){
-        if(r.prerelease || r.draft || !r.html_url?.startsWith("https://github.com/"+repo+"/releases/tag/")) continue;
-        add({publisher,url:r.html_url,date:iso(r.published_at),title:repo+" "+r.tag_name,text:clean(r.body).slice(0,16000)});
+      row.items=0;
+      // Asset metadata on a busy release feed can exceed the response limit in one large page.
+      for (let page=1; page<=7; page++) {
+        const records=JSON.parse((await fetchSource(url+"&page="+page)).body);
+        row.items+=records.length;
+        for(const r of records){
+          if(r.prerelease || r.draft || !r.html_url?.startsWith("https://github.com/"+repo+"/releases/tag/")) continue;
+          add({publisher,url:r.html_url,date:iso(r.published_at),title:repo+" "+r.tag_name,text:clean(r.body).slice(0,16000)});
+        }
+        if (records.length<10) break;
       }
     });
   });

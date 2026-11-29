@@ -50,7 +50,7 @@ jobs:
   research:
     if: github.event_name != 'schedule' || vars.FDLC_DAILY_CLOUD_ACTIVE == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     outputs:
       recorded: ${{ steps.date.outputs.recorded }}
       proposal_name: ${{ steps.date.outputs.proposal_name }}
