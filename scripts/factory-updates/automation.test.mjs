@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { factoryUpdates, factoryUpdatesReviewed } from "../../data/factory-updates.ts";
-import { render, recordPath } from "./apply.mjs";
+import { render, recordPath, topicTags } from "./apply.mjs";
 import { createRequire } from "node:module";
 import { canonical, datedReleases, sourcePassages } from "./sources.mjs";
 
@@ -53,4 +53,11 @@ test("editorial evidence comes from real, contiguous publisher text",()=>{
   assert.equal(passages.length,2);
   assert.ok(passages.every(p=>text.includes(p) && p.split(" ").length<=18));
   assert.deepEqual(sourcePassages("Two words."),[]);
+});
+
+test("tag formatting cannot discard a supported story or introduce unsafe labels", () => {
+  assert.deepEqual(topicTags(["#Review", "review", " CI   evidence ", "#Agents", "automation"], "Evidence"),
+    ["Review", "CI evidence", "Agents"]);
+  assert.deepEqual(topicTags(["<script>", "https://example.org", "##", "x".repeat(41)], "Human control"), ["human control"]);
+  assert.deepEqual(topicTags([], "unrecognized touchpoint"), []);
 });

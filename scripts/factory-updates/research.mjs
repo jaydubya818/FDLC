@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { topicTags } from "./apply.mjs";
 import { collect, sourcePassages, withdrawn } from "./sources.mjs";
 import { factoryUpdates, factoryUpdatesReviewed, fdlcCapabilities, fdlcStages } from "../../data/factory-updates.ts";
 
@@ -56,20 +57,19 @@ for (const candidate of ranked) {
   console.log("Reviewing shortlisted source "+key);
   const passages=sourcePassages(text.slice(0,11500));
   if (!passages.length) {omitted.set(key,"No usable source passage");continue;}
-  const schema=object({accept:{type:"boolean"},title:string,summary:string,touches:{enum:fields},implication:string,tags:strings,
+  const schema=object({accept:{type:"boolean"},title:string,summary:string,touches:{enum:fields},implication:string,tags:{...strings,minItems:1,maxItems:3},
     passage:{type:"integer",minimum:0,maximum:passages.length-1}});
   const draft = await review("Decide whether this warrants an entry. Write an original plain-language headline, a one- or two-sentence summary of the finding or released behavior (attribute vendor and author claims), one concrete test a reader can run as the implication, and one to three short topical tags. Select the numbered source passage that most directly supports the main claim. Do not quote it in the summary. Do not repeat the touchpoint label in the implication. Decline unsupported or already-covered items.",
     {source:{title,publisher,excerpt:text.slice(0,9000),passages:passages.map((value,index)=>[index,value])},archive:[...archive,...selected.map(x=>x.entry.title)]},schema);
   if (!draft.accept) { omitted.set(key,"Editorial screen"); continue; }
   for (const field of ["title","summary","implication"]) draft[field]=clean(draft[field]);
-  const tags=draft.tags.map(clean);
+  draft.tags=topicTags(draft.tags,draft.touches);
   const quote=passages[draft.passage];
   const facts = clean(title+" "+text);
   const claims = (draft.title+" "+draft.summary).match(/\b\d+(?:[.,]\d+)*\b/g) || [];
   const failed=[
     [!prose(draft.title,16,145),"Headline format"],[!prose(draft.summary,45,620),"Summary format"],
     [!prose(draft.implication,28,420),"FDLC implication format"],[!fields.includes(draft.touches),"Unknown touchpoint"],
-    [tags.length<1||tags.length>3||tags.some(t=>!prose(t,2,40)),"Tag format"],
     [!Number.isInteger(draft.passage)||!prose(quote,22,230)||!facts.includes(quote),"Unverified source passage"],
     [claims.some(n=>!facts.includes(n)),"Unsupported number"],
     [archive.some(x=>x.toLowerCase().includes(draft.title.toLowerCase())),"Archived headline"],
@@ -84,7 +84,7 @@ for (const candidate of ranked) {
   const slug = draft.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").slice(0,62).replace(/-$/,"");
   if (!slug) { omitted.set(key,"Missing title"); continue; }
   selected.push({entry:{id:slug+"-"+key.slice(0,6), date:candidate.date, ...(candidate.kind?{kind:candidate.kind}:{}),
-    title:draft.title,source:publisher,url:candidate.url,summary:draft.summary,whyItMatters:draft.touches+": "+draft.implication,touches:draft.touches,tags:[...new Set(tags)]},
+    title:draft.title,source:publisher,url:candidate.url,summary:draft.summary,whyItMatters:draft.touches+": "+draft.implication,touches:draft.touches,tags:draft.tags},
     evidence:quote});
 }
 const records = scan.inventory.map(({publisher,url,status,detail,items,articlesRead,articleLimits,feedLimit})=>

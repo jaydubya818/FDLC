@@ -19,6 +19,20 @@ const url = value => {
   assert.ok(!parsed.username && !parsed.password && !parsed.port && !/[\s<>()[\]\x60\\]/.test(value));
 };
 
+export function topicTags(values, touchpoint) {
+  const tags = new Map();
+  for (const value of values) {
+    if (typeof value !== "string") continue;
+    const tag = value.normalize("NFKC").trim().replace(/^#+\s*/u, "").replace(/\s+/gu, " ");
+    if (tag.length < 2 || !plain(tag, 40) || tag.includes("#") || tag.includes("::")) continue;
+    const key = tag.toLowerCase();
+    if (!tags.has(key)) tags.set(key, tag);
+    if (tags.size === 3) break;
+  }
+  if (!tags.size && fields.has(touchpoint)) return [touchpoint.toLowerCase()];
+  return [...tags.values()];
+}
+
 export function render(source, proposal, existing) {
   assert.equal(proposal.version,1);
   const {day,previous,start,selected,inventory} = proposal;
