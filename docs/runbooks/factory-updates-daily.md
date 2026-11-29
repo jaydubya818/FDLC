@@ -88,3 +88,17 @@ the precise blocker. Never state that production changed without verification.
 
 Local desktop scheduled tasks require the computer awake and the app running,
 per the [official scheduled-task documentation](https://learn.chatgpt.com/docs/automations?surface=app).
+
+## Credential rotation and revocation
+
+The daily workflow also monitors the two issuer expiration dates stored in repository Actions variables. It uses its own temporary GitHub token with issue-writing permission and reads only the dates. At 30, 14, and 7 calendar days before expiry it notifies `@jaydubya818` in one assigned GitHub issue per credential and expiry. The first run after a missed threshold sends the most urgent reminder. A retry recognizes the existing issue or comment. An expired credential triggers a final notice. The monitor runs on the same 08:00 Central schedule, including when publication is paused.
+
+| Issuer and use | Protected environment secret | Expiration variable |
+| --- | --- | --- |
+| GitHub fine-grained token for `jaydubya818/FDLC`, repository metadata read and pull requests read/write | `FDLC_PR_TOKEN` | `FDLC_PR_TOKEN_EXPIRES_ON` |
+| Vercel project token for team `jaydubya818`, project `fdlc`, to stage and promote releases | `FDLC_VERCEL_TOKEN` | `FDLC_VERCEL_TOKEN_EXPIRES_ON` |
+
+1. For routine rotation, create the replacement at the same issuer with just the scope in the table. Verify the repository or project, permissions, and exact expiration on the issuer's detail screen. Keep the existing credential available through qualification.
+2. Replace only the corresponding secret in GitHub's `fdlc-daily-updates` environment. Set its matching repository variable to the issuer date in `YYYY-MM-DD` format. Transfer the value directly through the secret form or an encrypted secret manager. Keep it out of source, shell history, build logs, screenshots, and issue comments.
+3. Dispatch the daily workflow on `main` with publication enabled, or inspect the next scheduled publication. Verify the research PR, independent CI, staged deployment and the public receipt for both hosts. If today's review was already published, the retry verifies it in place. Validate the replacement on its next actual PR or deployment before revoking the prior token. After validation, revoke the old credential at its issuer and close its renewal issue.
+4. For suspected exposure, set `FDLC_DAILY_CLOUD_ACTIVE=false`, cancel active publishing runs, immediately revoke the affected credential at the issuer, and remove its environment secret. Inspect GitHub and Vercel activity and confirm both production aliases still serve the last verified deployment. Install a new scoped credential, update the expiry, and qualify it before restoring scheduled publication. Changing a GitHub secret by itself does not revoke the issuer's credential.

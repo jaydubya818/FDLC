@@ -28,6 +28,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  renewal:
+    name: Check credential renewal dates
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: node --test scripts/factory-updates/renewal.test.mjs
+      - run: node scripts/factory-updates/renewal.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_EXPIRY: ${{ vars.FDLC_PR_TOKEN_EXPIRES_ON }}
+          VERCEL_EXPIRY: ${{ vars.FDLC_VERCEL_TOKEN_EXPIRES_ON }}
+
   research:
     if: github.event_name != 'schedule' || vars.FDLC_DAILY_CLOUD_ACTIVE == 'true'
     runs-on: ubuntu-24.04
@@ -42,7 +61,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
-      - run: node --test scripts/factory-updates/automation.test.mjs
+      - run: node --test scripts/factory-updates/*.test.mjs
       - id: date
         name: Check for a completed review on this Central date
         shell: bash
