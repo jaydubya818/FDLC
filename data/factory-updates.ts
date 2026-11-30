@@ -30,9 +30,31 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-11-29";
+export const factoryUpdatesReviewed = "2026-11-30";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "openhands-delegated-model-usage",
+    date: "2026-11-29",
+    title: "OpenHands identifies the model behind delegated usage",
+    source: "OpenHands",
+    url: "https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.65.0",
+    summary: "OpenHands SDK 1.65.0 reports a model name in a delegated task’s usage total when the named entries agree on one model. Mixed or indeterminate usage keeps the default label.",
+    whyItMatters: "Observability: compare a task that delegates to one model with a task that uses two. Check that the usage report names the first model and leaves the mixed total unattributed.",
+    touches: "Observability",
+    tags: ["delegation", "usage reporting", "model attribution"],
+  },
+  {
+    id: "deep-agents-resolved-mcp-approval",
+    date: "2026-11-28",
+    title: "Deep Agents Code ties MCP approval to the resolved launch settings",
+    source: "LangChain",
+    url: "https://github.com/langchain-ai/deepagents/releases/tag/deepagents-code%3D%3D0.2.16",
+    summary: "Deep Agents Code 0.2.16 shows what a configuration variable resolves to when asking permission to launch an MCP server. It also uses the resolved values when deciding whether a saved approval applies.",
+    whyItMatters: "Approval: check that an operator can tell which server a saved approval covers and when a configuration change requires a fresh decision.",
+    touches: "Approval",
+    tags: ["MCP", "configuration", "approval scope"],
+  },
   {
     id: "softwarefabrik-agent-network-policy",
     date: "2026-11-28",
@@ -180,6 +202,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Policy: include skill loading in permission checks. Before assigning a skill to a worker, verify that the installed version enforces the rule and records the decision.",
     touches: "Policy",
     tags: ["skills", "permissions", "audit records"],
+  },
+  {
+    id: "ifood-remote-task-result-contract",
+    date: "2026-11-24",
+    title: "iFood gives remote coding tasks a shared result format",
+    source: "OpenAI",
+    url: "https://openai.com/business/customer-stories/ifood/",
+    summary: "In OpenAI’s case study, iFood engineers describe an API that runs coding tasks in isolated workers. After each session, the platform produces a structured result so the calling team can process both successful and unsuccessful outcomes.",
+    whyItMatters: "Evidence: give a calling team one successful task result and one failed result. Check that it can identify the outcome and locate the supporting evidence without reading the agent’s transcript.",
+    touches: "Evidence",
+    tags: ["result contracts", "remote execution", "handoffs"],
   },
   {
     id: "vise-skill-revision-from-tool-code",
