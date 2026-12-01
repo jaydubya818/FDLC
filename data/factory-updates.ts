@@ -30,9 +30,42 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-11-30";
+export const factoryUpdatesReviewed = "2026-12-01";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "kiro-enterprise-policy-precedence",
+    date: "2026-12-01",
+    title: "Kiro lets teams version and roll back agent permissions",
+    source: "AWS Kiro",
+    url: "https://kiro.dev/blog/enterprise-management/",
+    summary: "Kiro’s enterprise management release lets administrators review agent policies in source control and restore a previous policy version. When several rules apply to a user, an explicit denial takes precedence over permission or a request for approval. Existing customers can opt in.",
+    whyItMatters: "Policy: give a test group permission to use a tool, then deny that tool for one member. Check the effective permission before and after rolling back the denial.",
+    touches: "Policy",
+    tags: ["policy as code", "permissions", "rollback"],
+  },
+  {
+    id: "claude-code-default-branch-review-rules",
+    date: "2026-11-30",
+    title: "Claude Code reads local review instructions from the default branch",
+    source: "Anthropic",
+    url: "https://github.com/anthropics/claude-code/releases/tag/v2.1.333",
+    summary: "In Claude Code 2.1.333, the local /code-review command follows REVIEW.md at the root of the repository’s default branch. Teams can keep the criteria for reviewing a change in a versioned file.",
+    whyItMatters: "Verification: put a project-specific check in the default branch’s review file. Run a local review on a feature branch and check whether the report addresses that criterion.",
+    touches: "Verification",
+    tags: ["code review", "review criteria", "default branch"],
+  },
+  {
+    id: "pipeline-builder-step-level-repair",
+    date: "2026-11-30",
+    title: "An integration team routes validation errors back to individual pipeline steps",
+    source: "Luciano Lucindo Chaves and colleagues",
+    url: "https://arxiv.org/abs/2611.40322v1",
+    summary: "The authors describe a production builder that plans a pipeline’s structure, fills its steps in parallel, and sends errors from validation and simulated runs back to the responsible step. It built faster and cost less in both comparisons. On held-out cases, the measured quality difference depended on how it was scored.",
+    whyItMatters: "Evals: compare two builders on the same unseen workflows. Record cost and time separately from acceptance, and inspect cases where the validator and execution results disagree.",
+    touches: "Evals",
+    tags: ["pipeline generation", "validation", "evaluation cost"],
+  },
   {
     id: "openhands-delegated-model-usage",
     date: "2026-11-29",
