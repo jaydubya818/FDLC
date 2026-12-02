@@ -30,9 +30,42 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-01";
+export const factoryUpdatesReviewed = "2026-12-02";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "warp-blueprints-human-gates",
+    date: "2026-12-02",
+    title: "Warp Blueprints define where work pauses for human approval",
+    source: "Warp",
+    url: "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+    summary: "Warp introduced a YAML format for a factory’s stages, the rules that move work between them, and the points where a person must act. Its example routes a database schema change to the infrastructure team for review.",
+    whyItMatters: "Approval: run a schema change and a routine copy edit through the same workflow. Check which one pauses, who can release it, and whether the decision is recorded.",
+    touches: "Approval",
+    tags: ["workflow design", "human review", "approval records"],
+  },
+  {
+    id: "codex-block-on-failed-pretool-check",
+    date: "2026-12-02",
+    title: "Codex can stop a tool call when its pre-check fails",
+    source: "OpenAI",
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.173.0",
+    summary: "In Codex 0.173.0, supported synchronous command and MCP tool hooks can use the onFailure setting to block execution. With that setting enabled, a failed PreToolUse check stops the requested tool from running.",
+    whyItMatters: "Policy: configure a pre-check for a tool that writes a test file. Make the check fail and verify that the file was never written.",
+    touches: "Policy",
+    tags: ["tool permissions", "hooks", "failure handling"],
+  },
+  {
+    id: "issue-to-merge-observer-records",
+    date: "2026-12-01",
+    title: "A production study found a gap in how agent reliability was measured",
+    source: "Věnceslav Chumchal, Jakub Koněrza and Jan Kočí",
+    url: "https://arxiv.org/abs/2612.01448v1",
+    summary: "Over five months on one research application, the authors found that a deployed pipeline never emitted the reliability events they expected. An independent observer kept records. To identify PRs that needed a human commit, the team also had to recover history from before the squash merge.",
+    whyItMatters: "Observability: trace one change from issue to merge. Compare events received by an independent observer with the commits and human interventions visible before the branch is squashed.",
+    touches: "Observability",
+    tags: ["production study", "human intervention", "telemetry"],
+  },
   {
     id: "kiro-enterprise-policy-precedence",
     date: "2026-12-01",
@@ -43,6 +76,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Policy: give a test group permission to use a tool, then deny that tool for one member. Check the effective permission before and after rolling back the denial.",
     touches: "Policy",
     tags: ["policy as code", "permissions", "rollback"],
+  },
+  {
+    id: "vercel-sandbox-session-events",
+    date: "2026-11-30",
+    title: "Vercel Sandbox reports why a session stopped",
+    source: "Vercel",
+    url: "https://vercel.com/changelog/vercel-sandbox-adds-session-lifecycle-webhooks",
+    summary: "Vercel now sends webhooks when a sandbox session starts, approaches its timeout, or stops. The stop event includes the reason and resource usage. The same event can arrive more than once.",
+    whyItMatters: "Runtime: let a test session time out, then replay its stop event. Verify that the run records the timeout reason and performs cleanup only once.",
+    touches: "Runtime",
+    tags: ["sandbox lifecycle", "timeouts", "duplicate delivery"],
   },
   {
     id: "claude-code-default-branch-review-rules",
