@@ -30,9 +30,31 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-02";
+export const factoryUpdatesReviewed = "2026-12-03";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "droid-sdk-session-tool-limits",
+    date: "2026-12-03",
+    title: "Factory lets SDK callers choose which tools a Droid session can use",
+    source: "Factory",
+    url: "https://docs.factory.com/changelog/release-notes#v1.26.0",
+    summary: "Factory’s 1.26.0 release lets the caller specify an allowed set of tools when it creates a Droid SDK session. A team can give a review session a different set of tools from the one used to implement changes.",
+    whyItMatters: "Policy: create a review session with only the tools needed to read a test repository. Have it attempt a harmless edit and verify both the refusal and the original file contents.",
+    touches: "Policy",
+    tags: ["session permissions", "tool access", "code review"],
+  },
+  {
+    id: "tessl-cancel-eval-retain-repeats",
+    date: "2026-12-03",
+    title: "Tessl keeps completed trials when an evaluation is canceled",
+    source: "Tessl",
+    url: "https://docs.tessl.io/changelog-cli#01270",
+    summary: "Tessl CLI 0.127.0 can cancel an evaluation in progress. Finished trials stay available, unfinished trials stop, and the run starts no further trials.",
+    whyItMatters: "Evals: cancel a test run after its first result. Check that the report shows how many trials finished and that a partial result cannot satisfy a release rule requiring the full run.",
+    touches: "Evals",
+    tags: ["cancellation", "partial results", "release criteria"],
+  },
   {
     id: "warp-blueprints-human-gates",
     date: "2026-12-02",
@@ -65,6 +87,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Observability: trace one change from issue to merge. Compare events received by an independent observer with the commits and human interventions visible before the branch is squashed.",
     touches: "Observability",
     tags: ["production study", "human intervention", "telemetry"],
+  },
+  {
+    id: "review-finding-closure-evidence",
+    date: "2026-12-01",
+    title: "An empty code review report can hide an unresolved finding",
+    source: "Xuechun Luo and colleagues",
+    url: "https://arxiv.org/abs/2612.02546v1",
+    summary: "In a study of three public repairs and additional test cases, the researchers obtained identical empty reports after a repair and with a finding still present. Records of file selection and scan completion helped them identify cases where the tool had skipped the target.",
+    whyItMatters: "Evidence: before closing a finding, check that the follow-up scan covered the file and completed. If its report still leaves the outcome uncertain, verify the repair in the source.",
+    touches: "Evidence",
+    tags: ["code review", "scan coverage", "finding closure"],
   },
   {
     id: "kiro-enterprise-policy-precedence",
