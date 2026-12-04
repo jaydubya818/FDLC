@@ -30,9 +30,53 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-03";
+export const factoryUpdatesReviewed = "2026-12-04";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "codex-cloud-reconnect-message-order",
+    date: "2026-12-04",
+    title: "Codex waits for missed Cloud replies before sending queued messages",
+    source: "OpenAI",
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+    summary: "After a Cloud disconnect, the Codex 0.174.0 terminal can recover missed replies and preserve the operator’s draft. It holds queued messages until the conversation history has caught up.",
+    whyItMatters: "Runtime: disconnect a test client while a task is running and queue a follow-up. Reconnect and check that the missed reply appears before the follow-up is sent.",
+    touches: "Runtime",
+    tags: ["reconnection", "message ordering", "cloud sessions"],
+  },
+  {
+    id: "compose-migration-review-by-edit",
+    date: "2026-12-03",
+    title: "Compose groups recurring edits for review across repositories",
+    source: "Pantazis Deligiannis and colleagues",
+    url: "https://arxiv.org/abs/2612.06202v1",
+    summary: "In a parser SDK migration across 350 Microsoft repositories, the authors used Compose to group similar edits while keeping each repository’s validation evidence. Reviewers could carry feedback into a subsequent migration pass that a user authorized.",
+    whyItMatters: "Verification: group repeated edits from a trial migration, then pick one group and trace each edit back to its repository’s build and regression results.",
+    touches: "Verification",
+    tags: ["repository migrations", "review evidence", "change grouping"],
+  },
+  {
+    id: "harnesstax-same-model-cost",
+    date: "2026-12-03",
+    title: "HarnessTax measures the cost of running the same model in different harnesses",
+    source: "Melissa Z. Pan and colleagues",
+    url: "https://arxiv.org/abs/2612.05657v1",
+    summary: "Across the benchmarks they studied, the researchers found that switching harnesses often changed cost more than task success. They traced part of the cost to prompts, tool descriptions and prior context sent again on later model calls.",
+    whyItMatters: "Evals: run the same model on the same tasks with two harness configurations. Compare cost per accepted result and record which tool descriptions were sent but never used.",
+    touches: "Evals",
+    tags: ["harness comparison", "tool definitions", "evaluation cost"],
+  },
+  {
+    id: "vercel-durable-agent-single-trace",
+    date: "2026-12-03",
+    title: "Vercel AI SDK links a durable agent run across processes in one trace",
+    source: "Vercel",
+    url: "https://vercel.com/blog/ai-sdk-7-1",
+    summary: "AI SDK 7.1 gives each durable agent run one OpenTelemetry trace. Steps executed in separate processes can be inspected together when diagnosing the run.",
+    whyItMatters: "Observability: run a test workflow across two workers and make the second step fail. Check whether a reviewer can follow the original request to the failed step using one trace ID.",
+    touches: "Observability",
+    tags: ["distributed tracing", "durable workflows", "OpenTelemetry"],
+  },
   {
     id: "droid-sdk-session-tool-limits",
     date: "2026-12-03",
