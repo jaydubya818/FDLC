@@ -29,7 +29,9 @@ test("a qualified update is serialized as data and retains every historical entr
 });
 test("duplicate, unsafe, stale or under-researched proposals cannot be applied",()=>{
   const apply=entry=>render(source,{...review,selected:[{...sample,entry:{...sample.entry,...entry}}]},factoryUpdates);
-  assert.throws(()=>apply({url:factoryUpdates[0].url+"#duplicate"}));
+  const duplicate = new URL(factoryUpdates[0].url);
+  duplicate.searchParams.set("utm_source", "review");
+  assert.throws(()=>apply({url:duplicate.href}));
   assert.throws(()=>apply({id:factoryUpdates[0].id}));
   assert.throws(()=>apply({summary:"<script>invalid</script>"}));
   assert.throws(()=>apply({url:"http://example.org/file"}));
