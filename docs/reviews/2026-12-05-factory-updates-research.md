@@ -1,0 +1,9 @@
+# Factory Updates review for December 5, 2026
+
+Both production hosts served the 74 archived entries from GitHub main at `ad44566b819422a767518d045f49b4840d236ac3`. PR #107 already held four unpublished December 4 additions. This review retained them and used its 78-entry draft to check for duplicates. The November 26–December 5 scan covered both the last published review and the subsequent draft. It reached 34 of 35 watchlist sources and returned 50 dated candidates. The GitHub blog redirected outside the collector’s allowed publisher. Official repository release records were accessible.
+
+- **Resuming work.** Factory’s December 4 release describes named SDK turns and result reuse after restart. Counting writes in a test ledger is a suggested way to check whether a specific integration can retry safely. [Factory 1.28.0](https://docs.factory.com/changelog/release-notes#v1.28.0)
+- **Authority to change a repository.** The Copilot CLI notes describe both plan-mode interpretation and the approval rule for commands that change Git references. A disposable repository makes the outcome observable. [Copilot CLI 1.0.121, December 4](https://github.com/github/copilot-cli/releases/tag/v1.0.121)
+- **Who cleans up a canceled request?** Liu and colleagues observed Docker resources after a specific interruption between backend acceptance and delivery of the ID. Their experiment measures the lifetime of the backend resource. The earlier Tessl item concerns retention of evaluation results after cancellation. [OpenSandbox study, December 3](https://arxiv.org/abs/2612.04803v1)
+
+Warp Learn and Jeffrey Lee-Chan’s argument for simpler orchestration were reviewed as context. The existing archive already covers Warp Blueprints and the held-model harness comparison. Cosmetic changes and repeated announcements were omitted. [Warp Learn](https://www.warp.dev/learn) · [Lee-Chan’s perspective](https://x.com/jleechan2015/status/2119218626293358612)
