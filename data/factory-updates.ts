@@ -30,9 +30,31 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-04";
+export const factoryUpdatesReviewed = "2026-12-05";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "factory-named-turn-restart",
+    date: "2026-12-04",
+    title: "Factory lets an SDK caller reuse a turn’s result after a restart",
+    source: "Factory",
+    url: "https://docs.factory.com/changelog/release-notes#v1.28.0",
+    summary: "In Droid 1.28.0, an SDK caller can give a streamed turn a name. If the caller restarts and repeats that step, the SDK can return the previous result.",
+    whyItMatters: "Execution: have a named turn append a row to a test ledger. Restart the caller and repeat the turn. Check both the returned result and the row count before trusting retries with real work.",
+    touches: "Execution",
+    tags: ["restart recovery", "duplicate actions", "SDK"],
+  },
+  {
+    id: "copilot-plan-mode-branch-approval",
+    date: "2026-12-04",
+    title: "Copilot CLI keeps branch changes subject to shell approval",
+    source: "GitHub",
+    url: "https://github.com/github/copilot-cli/releases/tag/v1.0.121",
+    summary: "GitHub corrected how Assisted Permissions interprets a request in plan mode. Asking for a branch no longer grants permission to create it. Commands that change branches or tags now go through the configured shell approval rules.",
+    whyItMatters: "Approval: configure a disposable repository to require approval for branch creation. Request a branch in plan mode and check that the branch list stays unchanged until approval is given.",
+    touches: "Approval",
+    tags: ["plan mode", "Git references", "shell approvals"],
+  },
   {
     id: "codex-cloud-reconnect-message-order",
     date: "2026-12-04",
@@ -43,6 +65,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Runtime: disconnect a test client while a task is running and queue a follow-up. Reconnect and check that the missed reply appears before the follow-up is sent.",
     touches: "Runtime",
     tags: ["reconnection", "message ordering", "cloud sessions"],
+  },
+  {
+    id: "sandbox-creation-cancellation-cleanup",
+    date: "2026-12-03",
+    title: "Canceling a sandbox request can leave a running container",
+    source: "You Liu and colleagues",
+    url: "https://arxiv.org/abs/2612.04803v1",
+    summary: "In an OpenSandbox Docker experiment, callers canceled six creation requests after the backend accepted them but before the callers received an ID. All six containers were still present after 30 seconds. Expiry reclaimed containers with a finite lifetime, and an administrator removed those configured for manual cleanup.",
+    whyItMatters: "Runtime: interrupt a sandbox creation in a test environment before the client receives its ID. Use the backend inventory to verify when the resource disappears and who owns cleanup if it persists.",
+    touches: "Runtime",
+    tags: ["sandbox lifecycle", "resource accounting", "cancellation"],
   },
   {
     id: "compose-migration-review-by-edit",
