@@ -30,9 +30,20 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-05";
+export const factoryUpdatesReviewed = "2026-12-06";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "deep-agents-load-one-skill",
+    date: "2026-12-06",
+    title: "Deep Agents can load a single skill by its directory",
+    source: "LangChain",
+    url: "https://github.com/langchain-ai/deepagents/releases/tag/deepagents%3D%3D0.7.45",
+    summary: "In the Python SDK, a workflow can now point directly to a directory containing one SKILL.md. Earlier versions silently loaded zero skills for that path.",
+    whyItMatters: "Skills: give a triage worker the path to its triage skill. Check the worker’s skill list at startup and verify that the neighboring release skill is absent.",
+    touches: "Skills",
+    tags: ["skill selection", "startup checks", "triage"],
+  },
   {
     id: "factory-named-turn-restart",
     date: "2026-12-04",
@@ -65,6 +76,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Runtime: disconnect a test client while a task is running and queue a follow-up. Reconnect and check that the missed reply appears before the follow-up is sent.",
     touches: "Runtime",
     tags: ["reconnection", "message ordering", "cloud sessions"],
+  },
+  {
+    id: "droid-bounded-loop-continuations",
+    date: "2026-12-03",
+    title: "Droid can cap how many times a stopped loop continues",
+    source: "Factory",
+    url: "https://docs.factory.com/changelog/release-notes#v1.27.0",
+    summary: "Droid 1.27.0 lets a loop continue when the agent stops on its own. The operator sets a limit on these continuations.",
+    whyItMatters: "Execution: give a test loop two continuations and a work item that stays open. Count the initial run and each restart, then verify that a third restart never begins.",
+    touches: "Execution",
+    tags: ["loop limits", "stop conditions", "retries"],
   },
   {
     id: "sandbox-creation-cancellation-cleanup",
@@ -131,6 +153,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Evals: cancel a test run after its first result. Check that the report shows how many trials finished and that a partial result cannot satisfy a release rule requiring the full run.",
     touches: "Evals",
     tags: ["cancellation", "partial results", "release criteria"],
+  },
+  {
+    id: "malica-independent-numerical-checks",
+    date: "2026-12-02",
+    title: "Two calculations can agree and still share a numerical error",
+    source: "Cristiano Malica",
+    url: "https://arxiv.org/abs/2612.04471v1",
+    summary: "In a study of crystal elasticity, Malica set acceptance criteria before generating code, compared two ways of calculating the same property and checked them against an external implementation. The study explains how shared numerical errors can survive agreement between calculations.",
+    whyItMatters: "Verification: for a calculation your agent maintains, include a hand-computed example. Perturb a numerical assumption shared by both code paths and check whether that independent example catches the error.",
+    touches: "Verification",
+    tags: ["independent checks", "numerical accuracy", "acceptance criteria"],
   },
   {
     id: "warp-blueprints-human-gates",
