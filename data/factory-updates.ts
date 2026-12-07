@@ -30,7 +30,7 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-06";
+export const factoryUpdatesReviewed = "2026-12-07";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
   {
@@ -43,6 +43,50 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Skills: give a triage worker the path to its triage skill. Check the worker’s skill list at startup and verify that the neighboring release skill is absent.",
     touches: "Skills",
     tags: ["skill selection", "startup checks", "triage"],
+  },
+  {
+    id: "jinx-duplicate-pr-precheck",
+    date: "2026-12-04",
+    title: "Jinx lets an agent check for overlapping pull requests before opening one",
+    source: "Harshul Jain and colleagues",
+    url: "https://arxiv.org/abs/2612.07624v1",
+    summary: "Jinx compares a proposed pull request with open work and explains why a pair may overlap. At its default threshold, it flagged 29% of the known duplicates in the authors’ large-repository evaluation.",
+    whyItMatters: "Planning: try the check on two changes that address the same issue and a third that only shares boilerplate. Use the reasons to decide whether the authors should coordinate.",
+    touches: "Planning",
+    tags: ["duplicate work", "pull requests", "triage"],
+  },
+  {
+    id: "curve-step-limit-repository-state",
+    date: "2026-12-04",
+    title: "Scoring the code left at a step limit changed which agent ranked first",
+    source: "Amit Singh Bhatti and Vishal Vaddina",
+    url: "https://arxiv.org/abs/2612.06816v1",
+    summary: "Bhatti and Vaddina compared two models on 150 held-out SWE-bench Verified tasks. Across two harnesses, counting submitted solutions and testing the code left at the 30-step limit ranked the same two models in opposite orders.",
+    whyItMatters: "Evals: stop a trial at the factory’s real step budget. Record whether the agent submitted a result and whether its last saved revision passes the acceptance checks. Use the measure that matches what the next stage can consume.",
+    touches: "Evals",
+    tags: ["step budgets", "stopped runs", "acceptance checks"],
+  },
+  {
+    id: "reviewbench-maintainability-after-green-tests",
+    date: "2026-12-04",
+    title: "ReviewBench-M checks whether a passing patch resolves the reviewer’s request",
+    source: "Peiyang Liu and colleagues",
+    url: "https://arxiv.org/abs/2612.07307v1",
+    summary: "Liu and colleagues built tasks from real requests to improve existing code. Their review uses downstream callers, the human-merged fix, model judges and static checks. In their evaluation, 51.9% of patches that passed tests still failed the maintainability review.",
+    whyItMatters: "Verification: replay a closed API cleanup from your own repository. After tests pass, inspect each downstream caller against the original review comment and record any callers still using the old interface.",
+    touches: "Verification",
+    tags: ["code review", "maintainability", "downstream callers"],
+  },
+  {
+    id: "s-code-independent-skill-evaluators",
+    date: "2026-12-04",
+    title: "S-Code requires evidence from other evaluators before sharing a skill",
+    source: "Guangyuan Wang and colleagues",
+    url: "https://arxiv.org/abs/2612.07455v1",
+    summary: "In the authors’ S-Code harness, a repair that turns a failing check green can produce a lesson for later sessions. Reuse requires approval. A shared skill reaches other agents after two evaluators other than its publisher report qualifying results.",
+    whyItMatters: "Skills: take a repair from one work order and test its proposed skill on a second fixture. Track who wrote the skill, who evaluated it and which results justified making it available to other workers.",
+    touches: "Skills",
+    tags: ["skill promotion", "evaluation evidence", "reuse"],
   },
   {
     id: "factory-named-turn-restart",
