@@ -30,9 +30,42 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-07";
+export const factoryUpdatesReviewed = "2026-12-08";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "droid-ci-review-base-guidelines",
+    date: "2026-12-08",
+    title: "Droid can read CI review guidelines from a trusted base commit",
+    source: "Factory",
+    url: "https://docs.factory.com/changelog/release-notes#v1.29.0",
+    summary: "Factory added a way to select the base commit as the source of review guidelines in CI. A team can review a proposed edit to its guidelines while applying the rules already in the base revision.",
+    whyItMatters: "Verification: add a harmless review rule to a fixture repository, then remove it on a test branch. Check which rule the CI reviewer applies and record the revision it read.",
+    touches: "Verification",
+    tags: ["review policy", "base revision", "CI"],
+  },
+  {
+    id: "openhands-interrupted-batch-results",
+    date: "2026-12-08",
+    title: "OpenHands keeps completed tool results when a batch is interrupted",
+    source: "OpenHands",
+    url: "https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.67.0",
+    summary: "OpenHands SDK 1.67.0 retains results from calls that finished before an interruption. A parallel worker can still finish after the stop signal, but its late result cannot overwrite the cancellation recorded in the conversation.",
+    whyItMatters: "Evidence: start two fixture calls, one fast and one slow. Interrupt after the fast call finishes, resume the session, and check the recorded outcome of each call against the worker log.",
+    touches: "Evidence",
+    tags: ["cancellation", "tool results", "session history"],
+  },
+  {
+    id: "antigravity-conversation-fork-worktree",
+    date: "2026-12-08",
+    title: "Antigravity can fork a local conversation into a new Git worktree",
+    source: "Google",
+    url: "https://antigravity.google/docs/changelog#rel-hub-2.39.0",
+    summary: "Antigravity 2.39 lets an operator fork a local desktop conversation at a completed turn. For a Git repository, the fork can use its own worktree, and the operator can compare it with the original conversation.",
+    whyItMatters: "Execution: fork a completed planning turn into a new worktree and try an alternative implementation there. Check that the original checkout stays clean and compare both revisions against the same acceptance test.",
+    touches: "Execution",
+    tags: ["worktrees", "parallel experiments", "conversation history"],
+  },
   {
     id: "deep-agents-load-one-skill",
     date: "2026-12-06",
@@ -120,6 +153,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Runtime: disconnect a test client while a task is running and queue a follow-up. Reconnect and check that the missed reply appears before the follow-up is sent.",
     touches: "Runtime",
     tags: ["reconnection", "message ordering", "cloud sessions"],
+  },
+  {
+    id: "copilot-sdk-app-attributed-usage",
+    date: "2026-12-03",
+    title: "Copilot SDK services can run under an organization’s GitHub App installation",
+    source: "GitHub",
+    url: "https://blog.github.com/changelog/2026-12-03-github-copilot-server-to-server-authentication-is-now-generally-available/",
+    summary: "GitHub made server-to-server authentication generally available for the Copilot SDK. Services can use short-lived installation tokens. The organization’s model and spending policies apply, and owners can see usage attributed to the app in their AI usage reports.",
+    whyItMatters: "Observability: send a test request from a dedicated app installation and locate its usage in the organization’s report. Check that the operator can distinguish that cost from an engineer’s interactive session.",
+    touches: "Observability",
+    tags: ["service identity", "installation tokens", "usage attribution"],
   },
   {
     id: "droid-bounded-loop-continuations",
