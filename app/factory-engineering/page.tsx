@@ -8,6 +8,7 @@ import {
   type PracticeSource,
 } from "../../data/factory-engineering";
 import { pageMetadata } from "../../lib/metadata";
+import { CopyButton } from "../components/copy-button";
 import { PageContentsNav, type PageContentsItem } from "../components/page-contents-nav";
 import { SiteShell } from "../components/site-shell";
 import styles from "./practice.module.css";
@@ -150,6 +151,20 @@ export default function FactoryEngineeringPage() {
             </div>)}</dl>
             </div>
           </details>
+          <aside className="operating-checklist-card" aria-labelledby="operating-checklist-title">
+            <div>
+              <p className="section-label">Pre-launch guardrails</p>
+              <h3 id="operating-checklist-title">First-line operating checklist</h3>
+              <ul>
+                <li><strong>Single accountable owner:</strong> Named human owns the Factory Version, spend cap, and kill switch.</li>
+                <li><strong>Escalation threshold:</strong> Alert on-call when blocked or stale-evidence rates spike.</li>
+                <li><strong>Tested rollback:</strong> Verified one-command revert of both the software change and the Factory Version.</li>
+                <li><strong>Service health:</strong> Track block reasons, cost per verified outcome, and verifier latency.</li>
+                <li><strong>Outcome measures:</strong> Measure post-release defects and human review minutes saved—never raw PR count.</li>
+              </ul>
+            </div>
+            <CopyButton label="Copy checklist as Markdown" text={`## First-Line AI Software Factory Operating Checklist\n- [ ] Single accountable owner named for Factory Version, budget cap, and kill switch\n- [ ] Escalation channel and threshold configured for blocked/stale-evidence spikes\n- [ ] Rollback tested for both the released software change and the Factory Version\n- [ ] Service health tracked (block reasons, verifier latency, cost per verified outcome)\n- [ ] Outcome metrics declared (post-release defects, rollback rate, human review minutes saved)`} />
+          </aside>
           <a className={styles.readMore} href="/guide/05-operate/38-enterprise-adoption-and-the-infrastructure-landscape">Read the enterprise adoption chapter <span aria-hidden="true">→</span></a>
         </section>
 

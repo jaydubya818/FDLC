@@ -440,6 +440,60 @@ export const apiRepairPresetV2: FactoryDefinitionV2 = {
   provenance: { generatedBy: "fdlc.ai/start (API repair preset)", conceptual: true },
 };
 
+export type ReadinessCheck = { id: string; label: string; ok: boolean; detail: string };
+
+/** Evaluate a v0.2 Factory Definition against five defensible-factory safeguards. */
+export function assessDefinitionReadiness(definition: FactoryDefinitionV2): ReadinessCheck[] {
+  const hasBoundedWrite = definition.workOrders.some((order) => order.scope.length > 0 && order.scope.every((pattern) => pattern !== "*" && pattern !== "**"));
+  const hasReadOnlySeparation = definition.workOrders.some((order) => order.scope.length === 0 && !order.authority.includes("Code modification"));
+  const hasForbiddenBoundaries = definition.planBoundaries.length >= 2;
+  const hasIndependentChecks = definition.verification.length >= 1 && definition.verification.every((v) => v.independent && !v.command.includes("<define"));
+  const hasBoundedBudget = definition.budgets.maxAttemptsPerWorkOrder <= 3 && definition.budgets.stopOnAmbiguity;
+  const hasHumanGate = definition.humanControls.length >= 1;
+  return [
+    {
+      id: "scope",
+      label: "Bounded writable scope & read-only separation",
+      ok: hasBoundedWrite && hasReadOnlySeparation,
+      detail: hasBoundedWrite && hasReadOnlySeparation
+        ? "Write paths are bounded and separated from read-only verification/inventory."
+        : "Keep write scopes narrow (no wildcard *) and ensure verification stays read-only.",
+    },
+    {
+      id: "boundaries",
+      label: "Explicit plan boundaries & exclusions",
+      ok: hasForbiddenBoundaries,
+      detail: hasForbiddenBoundaries
+        ? `${definition.planBoundaries.length} explicit boundaries recorded.`
+        : "Add at least two explicit plan boundaries naming forbidden files or stop rules.",
+    },
+    {
+      id: "verification",
+      label: "Independent concrete verification checks",
+      ok: hasIndependentChecks,
+      detail: hasIndependentChecks
+        ? `${definition.verification.length} independent check(s) with concrete commands.`
+        : "Ensure every check sets independent=true and names a concrete command.",
+    },
+    {
+      id: "budget",
+      label: "Bounded retry budget & ambiguity stop",
+      ok: hasBoundedBudget,
+      detail: hasBoundedBudget
+        ? `Capped at ${definition.budgets.maxAttemptsPerWorkOrder} attempt(s) with stopOnAmbiguity enabled.`
+        : "Keep maxAttemptsPerWorkOrder <= 3 and enable stopOnAmbiguity to prevent runaway loops.",
+    },
+    {
+      id: "human",
+      label: "Named human release gate",
+      ok: hasHumanGate,
+      detail: hasHumanGate
+        ? `${definition.humanControls.length} human decision boundary recorded.`
+        : "Name at least one human decision gate before merge or release.",
+    },
+  ];
+}
+
 export const exampleFactoryForm: FactoryForm = {
   workType: "Dependency upgrade",
   outcome: "Upgrade the payments SDK across three services without changing public API behavior.",

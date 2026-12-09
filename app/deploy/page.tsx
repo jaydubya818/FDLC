@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MissionControlProductTour } from "../components/mission-control-experience";
 import { NextSteps } from "../components/next-steps";
+import { PageContentsNav } from "../components/page-contents-nav";
 import { SectionHeader } from "../components/page-hero";
+import { StatusBadge } from "../components/status-badge";
 import { SiteShell } from "../components/site-shell";
 import { factoryDefinitionConcerns, missionControlHandoffBoundary } from "../../data/ai-fde";
 import { pageHandoffs } from "../../data/page-handoffs";
@@ -27,13 +29,22 @@ const controlResponsibilities = ["Authority", "Orchestration", "Execution", "Evi
 const selectionCriteria = ["Bounded scope", "Repetitive work", "Clear acceptance criteria", "Existing baseline", "Independent verification", "Measurable business value", "Safe rollback"];
 const missionControlObjects = ["WorkOrders", "Attempts", "Factory Versions", "Execution Profiles", "Evidence", "Verification", "Human Authority", "Recovery", "Economics"];
 
+const deployContents = [
+  { label: "How AI-FDE works", href: "#how-ai-fde-works" },
+  { label: "Human vs. AI-FDE", href: "#human-digital-system" },
+  { label: "Factory Definition", href: "#factory-definition" },
+  { label: "Engagement phases", href: "#engagement-model" },
+  { label: "Lighthouse candidates", href: "#lighthouse-candidates" },
+  { label: "Qualification status", href: "#qualification-status" },
+] as const;
+
 export default function DeployPage() {
   return (
     <SiteShell>
       <div className="page-wrap fde-page">
         <header className="fde-product-hero">
           <div className="fde-product-hero-copy">
-            <p className="section-label">AI FACTORY DEPLOYED ENGINEER</p>
+            <p className="section-label">AI FACTORY DEPLOYED ENGINEER <StatusBadge status="Preview" /></p>
             <h1>Design your <em>software factory.</em></h1>
             <p className="fde-product-lede">Use AI-FDE to turn evidence about your engineering workflow into a reviewed Factory Definition. An accountable human Factory Deployed Engineer owns the design; Mission Control qualifies the runtime.</p>
             <div className="fde-product-proof" aria-label="What AI-FDE is">
@@ -71,6 +82,7 @@ export default function DeployPage() {
             </div>
           </figure>
         </header>
+        <PageContentsNav items={deployContents} title="AI-FDE sections" />
 
         <section className="fde-human-system" id="human-digital-system">
           <header><p className="section-label">The operating team</p><h2>AI-FDE assists.<br />The human FDE remains accountable.</h2><p>AI-FDE is the product. The Factory Deployed Engineer is the human role that owns architecture, judgment, authority, adoption, and outcomes. Mission Control owns governed runtime qualification and execution.</p></header>

@@ -172,7 +172,7 @@ export function DataLifecycleWorkspace({
     >
       <div className="grid gap-3 border-t border-[var(--line-strong)] pt-5 lg:grid-cols-[0.75fr_1fr] lg:items-end">
         <div>
-          <p className="eyebrow">08 / Data stewardship</p>
+          <p className="eyebrow">13 / Data stewardship</p>
           <h2
             className="display-font mt-2 text-3xl font-medium tracking-[-0.025em] md:text-4xl"
             id="data-lifecycle-heading"

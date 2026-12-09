@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { factoryDefinitionBridge, factoryDefinitionNextSteps } from "../../data/maturity-actions";
 import { ArtifactExport } from "./artifact-export";
 import { factoryFormErrors, formatFactoryDefinitionJson, formatFactoryDefinitionMarkdown, formatFactoryDefinitionYaml, generateFactoryDefinition, type FactoryForm } from "../../lib/factory-definition";
-import { apiRepairPresetV2, compareFactoryDefinitionsV2, definitionToForm, exampleFactoryForm, factoryDefinitionV2Errors, formatFactoryDefinitionV2Json, formatFactoryDefinitionV2Yaml, formRepresentationDifferences, generateFactoryDefinitionV2, parseFactoryDefinition, type FactoryDefinitionV2 } from "../../lib/factory-definition-v2";
+import { apiRepairPresetV2, assessDefinitionReadiness, compareFactoryDefinitionsV2, definitionToForm, exampleFactoryForm, factoryDefinitionV2Errors, formatFactoryDefinitionV2Json, formatFactoryDefinitionV2Yaml, formRepresentationDifferences, generateFactoryDefinitionV2, parseFactoryDefinition, type FactoryDefinitionV2 } from "../../lib/factory-definition-v2";
 
 const workTypes = ["Dependency upgrade", "Vulnerability remediation", "Test repair", "API migration", "Feature implementation", "Documentation update"];
 const authorityOptions = ["Read repositories", "Create branches", "Modify code", "Run tests", "Open pull requests", "Deploy software"];
@@ -280,6 +280,7 @@ export function FactoryBuilder() {
         </div>
       </header>
       {confirmAction === "blank" && <div className="callout" role="alert"><strong>Discard preserved import and start a blank draft?</strong><p>Download your original copy first if you still need it.</p><div className="builder-actions"><button className="button button-dark" onClick={() => restart(true)} type="button">Confirm blank draft</button><button className="button button-light" onClick={() => setConfirmAction(null)} type="button">Cancel</button></div></div>}
+      {presetPreview && <div className="callout" role="region" aria-label="API repair preset preview"><strong>Bundled preset: GET /sum API repair (v0.2-draft)</strong><p>Writable scope: <code>src/add.js</code> only · Read-only inventory (WO-1) and verification (WO-3) · Max 2 attempts · Human approval required before release. Does not overwrite your preserved draft unless you confirm.</p><div className="builder-actions"><button className="button button-dark" onClick={loadApiRepairPreset} type="button">Load API repair preset</button><button className="button button-light" onClick={() => setPresetPreview(false)} type="button">Keep preserved draft</button></div></div>}
       {editingV2 && (
         <fieldset className="v2-field-editor">
           <legend>Canonical v0.2 field editor (original file stays unchanged)</legend>
@@ -344,6 +345,7 @@ export function FactoryBuilder() {
         </aside>
       ) : null}
       <ArtifactExport artifacts={importedArtifacts} copyLabel="Copy preserved artifact" downloadLabel="Download preserved artifact" />
+      <ReadinessScorecard definition={reviewed} />
       <div className="factory-result-grid">
         <article className="factory-goal"><span>Intent</span><p>{reviewed.intent.outcome}</p></article>
         <article><span>Acceptance criteria</span><ul>{reviewed.acceptanceCriteria.map((item) => <li key={item.id}><strong>{item.id}:</strong> {item.text} <small>(verifier: {item.verifier})</small></li>)}</ul></article>
@@ -366,8 +368,10 @@ export function FactoryBuilder() {
         : <p className="builder-storage-note">Saved in this tab only. Download a copy before closing it.</p>}
       <header><div><p className="section-label">Factory Definition / v0.2-draft (and legacy v{definition.version})</p><h2 id="factory-result-title">{definition.intent.workType}</h2></div><button className="button button-light" onClick={() => restart(false)} type="button">Start over</button></header>
       {confirmAction === "blank" && <div className="callout" role="alert"><strong>Clear this definition and start over?</strong><p>Copy or download your artifact first if you want to keep it.</p><div className="builder-actions"><button className="button button-dark" onClick={() => restart(true)} type="button">Confirm start over</button><button className="button button-light" onClick={() => setConfirmAction(null)} type="button">Cancel</button></div></div>}
+      {presetPreview && <div className="callout" role="region" aria-label="API repair preset preview"><strong>Bundled preset: GET /sum API repair (v0.2-draft)</strong><p>Writable scope: <code>src/add.js</code> only · Read-only inventory (WO-1) and verification (WO-3) · Max 2 attempts · Human approval required before release. Does not overwrite your current draft unless you confirm.</p><div className="builder-actions"><button className="button button-dark" onClick={loadApiRepairPreset} type="button">Load API repair preset</button><button className="button button-light" onClick={() => setPresetPreview(false)} type="button">Keep current draft</button></div></div>}
       <p className="factory-result-success" role="status">Your conceptual Factory Definition is ready. Save the Markdown version for review, or choose JSON (v0.2) / YAML (v0.2).</p>
       <ArtifactExport artifacts={artifacts} copyLabel="Copy Factory Definition" downloadLabel="Download Factory Definition" />
+      <ReadinessScorecard definition={generateFactoryDefinitionV2(form)} />
       <div className="factory-result-grid">
         <article className="factory-goal"><span>Intent</span><p>{definition.intent.outcome}</p></article>
         <article><span>Acceptance criteria</span><ul>{definition.acceptanceCriteria.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></article>
@@ -426,6 +430,30 @@ export function FactoryBuilder() {
     <div className={`builder-validation${stepValid ? " is-valid" : ""}`} aria-live="polite"><strong>{stepValid ? "Ready to continue" : "Required before continuing"}</strong>{stepErrors.length > 0 && <ul>{stepErrors.map((error) => <li key={error}>{error}</li>)}</ul>}</div>
     <div className="builder-actions"><button className="button button-light" disabled={step === 0} onClick={() => moveToStep(step - 1)} type="button">Previous</button>{step < 4 ? <button className="button button-dark" disabled={!stepValid} onClick={() => moveToStep(step + 1)} type="button">Continue</button> : <button className="button button-dark" disabled={!stepValid} onClick={() => { focusOnGenerate.current = true; setSubmitted(true); }} type="button">Generate Factory Definition</button>}</div>
   </section>;
+}
+
+function ReadinessScorecard({ definition }: { definition: FactoryDefinitionV2 }) {
+  const checks = assessDefinitionReadiness(definition);
+  const passed = checks.filter((item) => item.ok).length;
+  return (
+    <section className="readiness-scorecard" aria-label="Defensible factory definition readiness scorecard">
+      <header>
+        <span>Review readiness scorecard</span>
+        <strong>{passed} / {checks.length} safeguards satisfied</strong>
+      </header>
+      <ul>
+        {checks.map((item) => (
+          <li key={item.id} className={item.ok ? "is-pass" : "is-warn"}>
+            <span aria-hidden="true">{item.ok ? "✓" : "!"}</span>
+            <div>
+              <strong>{item.label}</strong>
+              <small>{item.detail}</small>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function Checklist({ legend, options, selected, onToggle }: { legend: string; options: string[]; selected: string[]; onToggle: (value: string) => void }) {

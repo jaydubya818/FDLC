@@ -500,6 +500,36 @@ button, input, textarea, select { font: inherit; }
 .v2-field-editor input[type="text"], .v2-field-editor input[type="number"], .v2-field-editor textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: 14px/1.5 var(--sans); }
 .v2-editor-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
 .v2-checkbox-inline { display: inline-flex !important; align-items: center; gap: 8px; min-height: 44px; margin: 0 !important; cursor: pointer; }
+.readiness-scorecard { margin: 20px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+.readiness-scorecard > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.readiness-scorecard > header span { color: var(--muted); font-family: var(--mono); font-size: var(--text-label); text-transform: uppercase; letter-spacing: .06em; }
+.readiness-scorecard > header strong { color: var(--green); font-size: 14px; }
+.readiness-scorecard ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.readiness-scorecard li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: 14px; }
+.readiness-scorecard li > span { width: 22px; height: 22px; border-radius: 999px; display: inline-grid; place-items: center; font-weight: 700; font-size: 12px; }
+.readiness-scorecard li.is-pass > span { background: var(--status-ready-bg); color: var(--status-ready); }
+.readiness-scorecard li.is-warn > span { background: var(--status-caution-bg); color: var(--status-caution); }
+.readiness-scorecard li strong { display: block; color: var(--ink); }
+.readiness-scorecard li small { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.evidence-check { max-width: 1120px; width: calc(100% - 40px); margin: 32px auto; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); display: grid; gap: 18px; }
+.evidence-check-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.evidence-check-header h3 { margin: 4px 0 0; font: 500 24px/1.2 var(--serif); }
+.evidence-check-score { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; color: var(--green); }
+.evidence-check-list { display: grid; gap: 14px; }
+.evidence-check-item { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); }
+.evidence-check-item legend { font-weight: 700; font-size: 15px; color: var(--ink); padding-inline: 4px; }
+.evidence-check-options { margin-top: 10px; display: grid; gap: 8px; }
+.evidence-check-options label { min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); display: flex; align-items: flex-start; gap: 10px; cursor: pointer; background: var(--surface); font-size: 14px; line-height: 1.5; }
+.evidence-check-options label.is-correct { border-color: var(--status-ready); background: var(--status-ready-bg); }
+.evidence-check-options label.is-wrong { border-color: var(--amber); background: var(--status-caution-bg); }
+.evidence-check-options input { margin-top: 4px; accent-color: var(--green); }
+.evidence-check-feedback { margin: 10px 0 0; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.evidence-check-feedback.is-correct { color: var(--status-ready); }
+.evidence-check-feedback.is-wrong { color: var(--status-caution); }
+.evidence-check-complete { margin: 0; padding: 12px 16px; border-left: 3px solid var(--green); background: var(--sage); color: var(--green); font-weight: 650; }
+.operating-checklist-card { margin: 24px 0; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 18px; }
+.operating-checklist-card h3 { margin: 4px 0 10px; font: 500 22px/1.2 var(--serif); }
+.operating-checklist-card ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; line-height: 1.55; max-width: 68ch; }
 .corpus-empty-actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
 
 .comparison-section { padding: var(--section-space) max(20px, calc((100vw - var(--content-width)) / 2)); display: grid; grid-template-columns: .7fr 1.3fr; gap: clamp(50px, 10vw, 140px); background: #dedfd8; }
