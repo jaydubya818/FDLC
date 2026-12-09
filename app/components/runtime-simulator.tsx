@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { governingStage } from "../../data/governing-lifecycle";
 import { applyFix, artifactChain, attemptChangeSummary, decideRun, faults, nextArtifact, runStatus, runToEnd, scenarioRun, stepRun, toggleFault, type Scenario, type SimRun } from "../../lib/runtime-simulator";
 
@@ -21,15 +21,20 @@ export function RuntimeSimulator() {
   const started = run.completed.length > 0 || run.blocked !== null;
   const inspectedState = run.completed.includes(stage.id) ? "Recorded" : run.blocked?.at === stage.id ? "Blocked" : stage.id === next ? "Next" : "Not reached";
 
-  function focusStatusSafely() {
+  // Apply focus with the committed decision so a later frame cannot steal
+  // focus from a reviewer who has already moved to the next control.
+  const focusAfterDecision = useRef(false);
+  useLayoutEffect(() => {
+    if (!focusAfterDecision.current) return;
+    focusAfterDecision.current = false;
     const node = statusRef.current;
     if (!node) return;
     node.focus({ preventScroll: true });
     const rect = node.getBoundingClientRect();
     if (rect.top < 96 || rect.bottom > window.innerHeight) {
-      node.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      node.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
-  }
+  }, [run]);
   function advance(all = false) {
     const updated = all ? runToEnd(run) : stepRun(run);
     setRun(updated);
@@ -43,10 +48,10 @@ export function RuntimeSimulator() {
     setRun(submitted);
     setSelected(1);
     setShortcutNote("Selected Human approval required and submitted Step 1 (Intent). Click Run to the next boundary to reach the approval gate, or step manually.");
-    requestAnimationFrame(focusStatusSafely);
+    focusAfterDecision.current = true;
   }
   function reset(value: Scenario) { setScenario(value); setRun(scenarioRun(value)); setSelected(0); setShortcutNote(""); }
-  function resolve(approved: boolean) { setRun((current) => decideRun(current, approved)); requestAnimationFrame(focusStatusSafely); }
+  function resolve(approved: boolean) { setRun((current) => decideRun(current, approved)); focusAfterDecision.current = true; }
 
   return <section className="simulator factory-experience" aria-labelledby="simulator-title">
     <div className="experience-quickstart">
@@ -71,7 +76,7 @@ export function RuntimeSimulator() {
     <div className="simulator-actions"><button className="button button-dark" disabled={stopped || !started} onClick={() => advance()} type="button">Produce next artifact</button><button className="button button-light" disabled={stopped || !started} onClick={() => advance(true)} type="button">Run to the next boundary</button><button className="button button-light" onClick={() => reset(scenario)} type="button">Reset</button></div>
     <div className={`simulator-result is-${status}`} id="sample-run-status" ref={statusRef} tabIndex={-1}>
       <p className="section-label" role="status" aria-live="polite">Run status: {statusText[status]}</p>
-      {status === "blocked" && run.blocked && <><h3>Progression blocked. Evidence stays available.</h3><p className="experience-predict"><strong>Before continuing:</strong> Should the factory erase earlier failure records when retrying, or keep them attached to Attempt {run.attempt}?</p><dl><div><dt>What happened</dt><dd>{run.blocked.reason}</dd></div><div><dt>The rule</dt><dd>{run.blocked.rule}</dd></div><div><dt>Recovery</dt><dd>{run.blocked.fix}</dd></div></dl><button className="button button-light" disabled={run.blocked.recoverable === false} type="button" onClick={() => { setRun(applyFix(run, run.blocked!.fault)); setSelected(artifactChain.findIndex((item) => item.id === (run.blocked!.fault === "failed-verification" || run.blocked!.fault === "authority-exceeded" ? "attempt" : "verification"))); requestAnimationFrame(focusStatusSafely); }}>Apply the fix and continue</button></>}
+      {status === "blocked" && run.blocked && <><h3>Progression blocked. Evidence stays available.</h3><p className="experience-predict"><strong>Before continuing:</strong> Should the factory erase earlier failure records when retrying, or keep them attached to Attempt {run.attempt}?</p><dl><div><dt>What happened</dt><dd>{run.blocked.reason}</dd></div><div><dt>The rule</dt><dd>{run.blocked.rule}</dd></div><div><dt>Recovery</dt><dd>{run.blocked.fix}</dd></div></dl><button className="button button-light" disabled={run.blocked.recoverable === false} type="button" onClick={() => { setRun(applyFix(run, run.blocked!.fault)); setSelected(artifactChain.findIndex((item) => item.id === (run.blocked!.fault === "failed-verification" || run.blocked!.fault === "authority-exceeded" ? "attempt" : "verification"))); focusAfterDecision.current = true; }}>Apply the fix and continue</button></>}
       {status === "awaiting-approval" && <><h3>Verified does not mean authorized.</h3><p className="experience-predict"><strong>Before deciding:</strong> Independent tests passed on Candidate <code>{run.candidate}</code>. Can passing tests authorize this production action?</p><p>The requested production action exceeds this profile&apos;s local completion grant. Only the accountable human can decide. These buttons simulate that decision; neither performs a release.</p><div className="simulator-actions"><button type="button" className="button button-dark" onClick={() => resolve(true)}>Record sample human approval</button><button type="button" className="button button-light" onClick={() => resolve(false)}>Reject sample request</button></div></>}
       {status === "denied" && <><h3>The checks passed. The release owner declined. The evidence is still here.</h3><p>Browser exercise complete (synthetic). Next: <Link href="/start#template=api-repair">preview the GET /sum preset in Define a factory line →</Link> or <Link href="/lab">run the local Reference Lab →</Link>.</p></>}
       {status === "complete" && <><h3>Browser exercise complete — verified sample outcome recorded.</h3><p>No software was published or deployed. Next: <Link href="/start#template=api-repair">adapt the GET /sum preset for your own line →</Link> or <Link href="/lab">reproduce these boundaries in the local Reference Lab →</Link>.</p></>}

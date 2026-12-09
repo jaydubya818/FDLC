@@ -239,7 +239,8 @@ try {
     assert.equal(download.suggestedFilename(), "test-repair-factory-definition.md");
     await audit("factory-definition-result");
     await page.screenshot({ path: new URL(`factory-definition-result-${width}.png`, output).pathname, fullPage: true });
-    await page.getByRole("button", { name: "Start over" }).click();
+    await page.getByRole("button", { name: "Start over", exact: true }).click();
+    await page.getByRole("button", { name: "Confirm start over" }).click();
     assert.equal(await page.getByLabel("Describe the outcome", { exact: true }).inputValue(), "");
     await page.getByRole("combobox").selectOption("Test repair");
     await page.getByLabel("Describe the outcome", { exact: true }).fill("Persist this draft across refresh.");
@@ -403,6 +404,8 @@ try {
     await page.goto(origin);
     await page.locator('#your-path a[href="/simulator"]').click();
     await page.waitForURL(`${origin}/simulator`);
+    const shortcut = await page.getByRole("button", { name: "Try a release decision" }).boundingBox();
+    assert.ok(shortcut && shortcut.y + shortcut.height <= page.viewportSize().height, "Mobile decision shortcut must be visible on entry");
     await keyboardActivateButton("Submit sample intent");
     // The run controls sit with the intent form, and the step pager does not advance the run.
     const produce = page.getByRole("button", { name: "Produce next artifact", exact: true });

@@ -167,3 +167,18 @@ test("WP-07: bundled API repair preset validates cleanly, bounds writes to src/a
   assert.deepEqual(diffs.map((d) => d.field), ["budgets.maxAttemptsPerWorkOrder", "WO-2.scope"]);
   assert.deepEqual(factoryDefinitionV2Errors(edited), []);
 });
+
+test("v0.2 import enforces UTF-8 byte limits and preserves custom intent fields", () => {
+  const definition = generateFactoryDefinitionV2(exampleFactoryForm);
+  const custom = { ...definition, intent: { ...definition.intent, owner: "Reviewer" } };
+  const parsed = parseFactoryDefinition(JSON.stringify(custom));
+  assert.ok(parsed.ok);
+  assert.ok(formRepresentationDifferences(parsed.definition).some((reason) => reason.includes("intent")));
+  const multibyte = JSON.stringify({ ...definition, intent: { ...definition.intent, outcome: "界".repeat(46000) } });
+  assert.ok(multibyte.length < MAX_IMPORT_BYTES);
+  assert.ok(Buffer.byteLength(multibyte) > MAX_IMPORT_BYTES);
+  assert.equal(parseFactoryDefinition(multibyte).ok, false);
+  const exact = JSON.stringify(definition).padEnd(MAX_IMPORT_BYTES);
+  assert.equal(parseFactoryDefinition(exact).ok, true);
+  assert.equal(parseFactoryDefinition(exact + " ").ok, false);
+});

@@ -31,6 +31,7 @@
 .assessment-options label:focus-within, .builder-checklist label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .export-format-picker, .lab-checksum { margin-block: var(--space-4); }
 .export-format-picker summary, .lab-checksum summary { width: fit-content; padding-block: var(--space-3); color: var(--green); cursor: pointer; font-weight: 700; }
+.architecture-overview .lab-checksum summary { color: var(--green-bright); }
 .lab-checksum code { overflow-wrap: anywhere; }
 .inspector-run-action { margin-top: var(--space-3); }
 .guide-reading-actions, .factory-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }

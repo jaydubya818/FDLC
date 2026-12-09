@@ -29,7 +29,7 @@ export default function Home() {
               <Link className="button button-dark" href="/in-5-minutes">Experience FDLC in 5 Minutes</Link>
               <Link className="button button-light" href="/framework">Explore the Framework</Link>
             </div>
-            <p className="hero-audience">Browser only · no account or setup required. For engineering leaders and teams building reliable AI software delivery. Use it with your own agents, models and tools. <Link href="/simulator">Jump straight to a release decision →</Link></p>
+            <p className="hero-audience">Browser only · no account or setup required. For engineering leaders and teams building reliable AI software delivery. Use it with your own agents, models and tools.</p>
           </div>
           <aside className="hero-model hero-value-model" aria-labelledby="hero-model-title">
             <div className="model-chrome"><span>How the framework works</span><span>01—04</span></div>
@@ -73,7 +73,7 @@ export default function Home() {
           <div className="adoption-action-grid" id="your-path">
             {homepageActions.map(([label, title, description, href, action]) => <Link href={href} key={label}><span>{label}</span><h3>{title}</h3><p>{description}</p><strong>{action} →</strong></Link>)}
           </div>
-          <nav className="adoption-reference-links" aria-label="Go deeper">{homepageReferences.map(([label, href]) => href.startsWith("/guide") ? <a href={href} key={href}>{label}</a> : <Link href={href} key={href}>{label}</Link>)}</nav>
+          <nav className="adoption-reference-links" aria-label="Go deeper"><Link href="/simulator">Try a release decision →</Link>{homepageReferences.map(([label, href]) => href.startsWith("/guide") ? <a href={href} key={href}>{label}</a> : <Link href={href} key={href}>{label}</Link>)}</nav>
         </section>
 
 

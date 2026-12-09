@@ -42,7 +42,7 @@ type ImportedReviewState = {
 
 type DraftState =
   | { mode?: "native"; step: number; form: FactoryForm; submitted: boolean; importedReview?: null }
-  | { mode: "imported-review"; step: number; form: FactoryForm; submitted: boolean; importedReview: ImportedReviewState };
+  | { mode: "imported-review"; step: number; form: FactoryForm; submitted: boolean; importedReview: ImportedReviewState; edited?: FactoryDefinitionV2 };
 
 function hasMeaningfulFormWork(form: FactoryForm) {
   return Boolean(form.workType.trim() || form.outcome.trim() || form.criteria.trim() || form.authority.length || form.verification.length || form.humanControls.length);
@@ -129,7 +129,9 @@ export function FactoryBuilder() {
       setSubmitted(Boolean(draft.submitted));
       if (draft.mode === "imported-review" && draft.importedReview) {
         setImportedReview(draft.importedReview);
-        setV2Draft(structuredClone(draft.importedReview.definition));
+        const restored = draft.edited && !factoryDefinitionV2Errors(draft.edited).length
+          ? draft.edited : draft.importedReview.definition;
+        setV2Draft(structuredClone(restored));
       }
     }
     if (window.location.hash === "#template=api-repair") {
@@ -143,7 +145,7 @@ export function FactoryBuilder() {
     if (!hydrated) return;
     try {
       const payload: DraftState = importedReview
-        ? { mode: "imported-review", step, form, submitted: false, importedReview }
+        ? { mode: "imported-review", step, form, submitted: false, importedReview, edited: v2Draft ?? undefined }
         : { mode: "native", step, form, submitted, importedReview: null };
       sessionStorage.setItem(draftKey, JSON.stringify(payload));
     } catch {
@@ -151,7 +153,7 @@ export function FactoryBuilder() {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setStorageFailed(true);
     }
-  }, [form, hydrated, importedReview, step, submitted]);
+  }, [form, hydrated, importedReview, step, submitted, v2Draft]);
 
   useEffect(() => {
     if ((submitted || importedReview) && focusOnGenerate.current) {
@@ -242,7 +244,7 @@ export function FactoryBuilder() {
       setImportMessage(
         result.upgradedFrom
           ? `Imported from v${result.upgradedFrom}. Review the inferred v0.2 defaults below; your original file is preserved.`
-          : "Imported v0.2 Factory Definition in preserved read-only review mode so custom limits cannot be overwritten.",
+          : "Original v0.2 definition preserved. Review any edits before exporting.",
       );
       return;
     }
@@ -260,9 +262,9 @@ export function FactoryBuilder() {
 
   if (importedReview && activeV2) {
     const reviewed = activeV2;
-    const canConvertToForm = importedReview.lossyDifferences.length === 0;
+    const canConvertToForm = !v2EditErrors.length && !v2Diffs.length && !importedReview.lossyDifferences.length && !formRepresentationDifferences(reviewed).length;
     return <section className="factory-result" id="factory-builder" aria-labelledby="factory-result-title" ref={resultRef} tabIndex={-1}>
-      {storageFailed
+      {v2EditErrors.length > 0 ? <p role="status">Invalid edits will not be restored on reload. The original is preserved.</p> : storageFailed
         ? <p role="status">Draft could not be saved in this browser. Download your original or v0.2 copy before leaving.</p>
         : <p className="builder-storage-note">Saved in this tab only. Download a copy before closing it.</p>}
       <header>

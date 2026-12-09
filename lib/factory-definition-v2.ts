@@ -236,7 +236,7 @@ function detectFormat(text: string): "json" | "yaml" {
 
 /** Parse JSON or YAML text. Accepts v0.2 directly and safely validates upgraded v0.1. */
 export function parseFactoryDefinition(text: string): ParsedFactoryDefinition {
-  if (text.length > MAX_IMPORT_BYTES) {
+  if (text.length > MAX_IMPORT_BYTES || new TextEncoder().encode(text).byteLength > MAX_IMPORT_BYTES) {
     return { ok: false, errors: [`Input exceeds the ${MAX_IMPORT_BYTES / 1024} KB safety limit.`] };
   }
   let raw: unknown;
@@ -266,6 +266,9 @@ export function formRepresentationDifferences(definition: FactoryDefinitionV2): 
   const form = definitionToForm(definition);
   const regenerated = generateFactoryDefinitionV2(form);
   const diffs: string[] = [];
+  if (JSON.stringify(definition.intent) !== JSON.stringify(regenerated.intent)) {
+    diffs.push("The builder would change the imported intent or omit its custom fields.");
+  }
   if (JSON.stringify(definition.workOrders) !== JSON.stringify(regenerated.workOrders)) {
     diffs.push("Work orders, writable path scopes, per-order authority, or dependencies differ from builder defaults.");
   }
