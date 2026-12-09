@@ -11,15 +11,20 @@ export const existingSiteRoutes = new Set([
   "/deploy",
   "/enterprise",
   "/examples/dependency-modernization",
+  "/factory-engineering",
+  "/factory-skills",
   "/framework",
   "/guide",
   "/in-5-minutes",
+  "/lab",
   "/manifesto",
   "/maturity",
   "/mission-control",
+  "/simulator",
   "/spec",
   "/specification",
   "/start",
+  "/updates",
 ]);
 
 export const guideOwnedPrefixes = ["/guide/", "/search", "/glossary"] as const;

@@ -115,7 +115,7 @@ export function DeliveryEvaluationWorkspace({
     <section className="mt-14 scroll-mt-6" id="evaluation">
       <div className="grid gap-3 lg:grid-cols-[1fr_0.72fr] lg:items-end">
         <div>
-          <p className="eyebrow">08 / Delivery proof</p>
+          <p className="eyebrow">12 / Delivery proof</p>
           <h2 className="display-font mt-3 text-3xl font-medium md:text-4xl">
             Outcome and efficiency scorecard
           </h2>

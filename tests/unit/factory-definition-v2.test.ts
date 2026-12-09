@@ -4,6 +4,7 @@ import test from "node:test";
 import { generateFactoryDefinition } from "../../lib/factory-definition.ts";
 import {
   apiRepairPresetV2,
+  assessDefinitionReadiness,
   compareFactoryDefinitionsV2,
   definitionToForm,
   exampleFactoryForm,
@@ -166,6 +167,19 @@ test("WP-07: bundled API repair preset validates cleanly, bounds writes to src/a
   const diffs = compareFactoryDefinitionsV2(apiRepairPresetV2, edited);
   assert.deepEqual(diffs.map((d) => d.field), ["budgets.maxAttemptsPerWorkOrder", "WO-2.scope"]);
   assert.deepEqual(factoryDefinitionV2Errors(edited), []);
+});
+
+test("Release 4: readiness scorecard passes all 5 safeguards for API preset and flags unsafe edits", () => {
+  const presetChecks = assessDefinitionReadiness(apiRepairPresetV2);
+  assert.equal(presetChecks.length, 5);
+  assert.ok(presetChecks.every((c) => c.ok), "API repair preset satisfies all 5 safeguards");
+
+  const unsafe = structuredClone(apiRepairPresetV2);
+  unsafe.budgets.maxAttemptsPerWorkOrder = 8;
+  unsafe.verification[0].independent = false;
+  const unsafeChecks = assessDefinitionReadiness(unsafe);
+  assert.equal(unsafeChecks.find((c) => c.id === "budget")?.ok, false);
+  assert.equal(unsafeChecks.find((c) => c.id === "verification")?.ok, false);
 });
 
 test("v0.2 import enforces UTF-8 byte limits and preserves custom intent fields", () => {

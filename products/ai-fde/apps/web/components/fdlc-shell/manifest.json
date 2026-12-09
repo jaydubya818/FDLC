@@ -1,8 +1,8 @@
 {
   "version": 1,
   "sources": {
-    "app/components/site-header.tsx": "79637af34f672b608b183d206b8823e1fb1ff9d03c63c7a3bcccb8f2c7b720ac",
-    "app/design-system.css": "74997570ee7061e88706b99df1c0c5c054873b64ee44ecd86ebb4c88e0cf8455",
+    "app/components/site-header.tsx": "7d94fdb6619454813433e833683a328ab57494f57f7576ac6a7577b01013e699",
+    "app/design-system.css": "3caa254906e410ef294424d54059669fa0dedb03a76041e243c6e613ddfc6781",
     "lib/global-navigation.ts": "32c9dfb71b869180169738f2bd2861aabf43a2fd237905f91ee03da34bd950cc",
     "public/fdlc-logo-transparent.png": "8ce5db993f13d466f8df90c1520e97dd8118fa4206e4e90256a3c43b7863914c"
   }

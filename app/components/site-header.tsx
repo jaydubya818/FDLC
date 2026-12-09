@@ -138,6 +138,7 @@ export function SiteHeader() {
           <NavDropdown active={groupActive(secondary)} id="more-navigation" label="More" links={secondary} />
         </nav>
         <div className="header-utilities">
+          <a className="header-search" href="/guide/search" aria-label="Search the Guide">Search</a>
           <a className="header-github" href={fdlcRepository} rel="noreferrer" target="_blank" aria-label="FDLC source on GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a>
         </div>
         <div className={`global-mobile${mobileOpen ? " is-open" : ""}`} ref={mobileRoot} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setMobileOpen(false); }}>

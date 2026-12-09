@@ -287,15 +287,20 @@ test("global navigation exposes the canonical Guide disclosure in desktop and mo
   for (const label of ["Framework", "Architecture", "Guide", "Try", "Build", "Implementations", "AI-FDE", "Mission Control", "Maturity", "More"]) {
     assert.match(header, new RegExp(`>${label}(?:\\s|<)`), label);
   }
-  for (const [label, href] of [
-    ["Overview", "/guide"],
-    ["Atlas", "/guide/atlas"],
-    ["Reference", "/guide/topics"],
-    ["Glossary", "/guide/glossary"],
-    ["Search", "/guide/search"],
+  for (const [label, href, expectedCount] of [
+    ["Overview", "/guide", 2],
+    ["Atlas", "/guide/atlas", 2],
+    ["Reference", "/guide/topics", 2],
+    ["Glossary", "/guide/glossary", 2],
+    ["Search", "/guide/search", 3],
   ]) {
-    assert.equal([...header.matchAll(new RegExp(`href="${href}"[^>]*>${label}<`, "g"))].length, 2, `${label} exists in desktop and mobile navigation`);
+    assert.equal(
+      [...header.matchAll(new RegExp(`href="${href}"[^>]*>${label}<`, "g"))].length,
+      expectedCount,
+      `${label} exists in expected desktop, utility, and mobile navigation locations`,
+    );
   }
+  assert.match(header, /class="header-search"[^>]*href="\/guide\/search"/, "desktop header exposes a 1-click Guide search link");
   assert.equal([...header.matchAll(/href="\/guide"[^>]*>Guide<\/a>/g)].length, 2, "Guide opens directly on desktop and mobile");
   assert.match(header, /<button aria-label="Guide navigation" aria-controls="guide-navigation" aria-expanded="false"/);
   assert.match(header, /<button aria-label="Guide navigation" aria-controls="mobile-guide-navigation" aria-expanded="false"/);
@@ -499,4 +504,16 @@ test("key learning pages show the canonical governing lifecycle in order", async
     assert.deepEqual(headings, stages);
     assert.match(figure, /Improvements return through verification and approval/);
   }
+});
+
+test("Release 4 interactive learning and wayfinding surfaces server-render cleanly", async () => {
+  for (const route of ["/simulator", "/lab"]) {
+    const html = await (await render(route)).text();
+    assert.match(html, /class="evidence-check"/, `${route} renders interactive evidence reviewer check`);
+  }
+  const feHtml = await (await render("/factory-engineering")).text();
+  assert.match(feHtml, /class="operating-checklist-card"/, "/factory-engineering renders copyable operating checklist");
+  const deployHtml = await (await render("/deploy")).text();
+  assert.match(deployHtml, />Preview</, "/deploy renders Preview status badge");
+  assert.match(deployHtml, /page-contents-nav|On this page/i, "/deploy renders in-page contents navigation");
 });
