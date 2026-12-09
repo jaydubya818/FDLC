@@ -15,6 +15,7 @@ import {
   listEngagements,
   logoutOperator,
 } from "@/lib/api";
+import { resetHostedDemoState } from "@/lib/hosted-demo";
 import type { AuthenticatedOperator } from "@/lib/api";
 import type { Engagement, InternalAlphaScorecard } from "@/lib/types";
 import { APP_BASE_PATH, PRODUCT } from "@/lib/product";
@@ -33,6 +34,7 @@ export default function EngagementsPage() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [confirmDemoReset, setConfirmDemoReset] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [operator, setOperator] = useState<AuthenticatedOperator | null>(null);
   const [alphaScorecard, setAlphaScorecard] =
@@ -168,7 +170,7 @@ export default function EngagementsPage() {
               customer data, live identity, cloud worker, or model call is used.
             </p>
           )}
-          <div className="mt-7 flex gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             <button
               aria-controls="new-engagement-form"
               aria-expanded={showForm}
@@ -180,7 +182,56 @@ export default function EngagementsPage() {
             >
               <PlusIcon /> New engagement
             </button>
+            {hostedDemoEnabled && !confirmDemoReset && (
+              <button
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-5 py-3 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--ink)]"
+                onClick={() => setConfirmDemoReset(true)}
+                type="button"
+              >
+                Reset synthetic demo
+              </button>
+            )}
           </div>
+          {hostedDemoEnabled && confirmDemoReset && (
+            <div
+              className="mt-4 rounded-xl border border-[var(--amber)]/30 bg-[var(--amber-soft)] p-4 text-xs leading-5 text-[var(--ink)]"
+              role="alert"
+            >
+              <p className="font-bold">
+                Reset synthetic demo data in this browser?
+              </p>
+              <p className="mt-1 text-[var(--ink-soft)]">
+                This clears only the AI-FDE synthetic demo engagements stored in
+                this browser and restores the three seeded sample profiles.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  className="rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-bold text-white"
+                  onClick={async () => {
+                    resetHostedDemoState();
+                    setConfirmDemoReset(false);
+                    const [freshEngagements, freshScorecard] =
+                      await Promise.all([
+                        listEngagements(),
+                        getInternalAlphaScorecard(),
+                      ]);
+                    setEngagements(freshEngagements);
+                    setAlphaScorecard(freshScorecard);
+                  }}
+                  type="button"
+                >
+                  Confirm reset
+                </button>
+                <button
+                  className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-bold text-[var(--ink)]"
+                  onClick={() => setConfirmDemoReset(false)}
+                  type="button"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { generateFactoryDefinition } from "../../lib/factory-definition.ts";
 import {
+  apiRepairPresetV2,
+  compareFactoryDefinitionsV2,
   definitionToForm,
   exampleFactoryForm,
   factoryDefinitionV2Errors,
@@ -23,14 +25,17 @@ test("every work type produces a valid, distinct v0.2 definition", () => {
     const definition = generateFactoryDefinitionV2({ ...exampleFactoryForm, workType });
     assert.deepEqual(factoryDefinitionV2Errors(definition), [], workType);
     assert.ok(definition.knownFailureModes.length >= 3, `${workType} lists failure modes`);
-    scopes.add(JSON.stringify(definition.workOrders[0].scope));
+    scopes.add(JSON.stringify(definition.workOrders[1].scope));
   }
   assert.ok(scopes.size >= 4, "work types get different path scopes");
 });
 
-test("work orders are chained and the final one cannot modify code", () => {
+test("work orders are chained, inventory is read-only, and verification cannot modify code", () => {
   const definition = generateFactoryDefinitionV2(exampleFactoryForm);
   assert.deepEqual(definition.workOrders.map((item) => item.dependsOn), [[], ["WO-1"], ["WO-2"]]);
+  assert.deepEqual(definition.workOrders[0].scope, []);
+  assert.ok(!definition.workOrders[0].authority.includes("Code modification"));
+  assert.ok(definition.workOrders[1].scope.length > 0);
   const last = definition.workOrders.at(-1)!;
   assert.deepEqual(last.scope, []);
   assert.ok(!last.authority.includes("Code modification"));
@@ -146,4 +151,19 @@ test("WP-01: rejects missing $schema, unknown top-level keys, duplicate work ord
     outcomeMetrics: ["0 regressions"],
   }));
   assert.equal(malformedV1.ok, false);
+});
+
+test("WP-07: bundled API repair preset validates cleanly, bounds writes to src/add.js, and tracks field-level diffs", () => {
+  assert.deepEqual(factoryDefinitionV2Errors(apiRepairPresetV2), []);
+  assert.deepEqual(apiRepairPresetV2.workOrders[0].scope, []);
+  assert.deepEqual(apiRepairPresetV2.workOrders[1].scope, ["src/add.js"]);
+  assert.deepEqual(apiRepairPresetV2.workOrders[2].scope, []);
+  assert.equal(apiRepairPresetV2.budgets.maxAttemptsPerWorkOrder, 2);
+
+  const edited = structuredClone(apiRepairPresetV2);
+  edited.budgets.maxAttemptsPerWorkOrder = 3;
+  edited.workOrders[1].scope = ["src/add.js", "src/math.js"];
+  const diffs = compareFactoryDefinitionsV2(apiRepairPresetV2, edited);
+  assert.deepEqual(diffs.map((d) => d.field), ["budgets.maxAttemptsPerWorkOrder", "WO-2.scope"]);
+  assert.deepEqual(factoryDefinitionV2Errors(edited), []);
 });

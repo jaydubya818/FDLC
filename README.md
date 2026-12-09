@@ -101,7 +101,7 @@ The [AI-FDE product](https://fdlc.ai/deploy) is the evidence-driven workspace fo
 
 The engagement advances through three evidence-gated phases: **FDLC Readiness → FDLC Lighthouse → FDLC Scale**. Readiness establishes the baseline and selects a suitable first line; Lighthouse proves one bounded workflow; Scale expands only what the evidence supports. The organization keeps the factory line, evidence, reusable capabilities, operating playbook, and scale path.
 
-The AWS qualification environment in account `083665737366` (`us-east-1`) and the Mission Control qualification deployment `calm-buffalo-854` are ready for controlled activation. FDLC.ai Production is qualified and healthy. Runtime images are pinned by immutable digest, runtime services remain scaled to zero, and no secret values are published.
+The dormant AWS qualification environment and Mission Control qualification deployment remain scaled to zero behind controlled activation gates, with runtime images pinned by immutable digest and zero published secret values. FDLC.ai Production is verified independently.
 
 **Phase 3 is dormant and has not been activated. No Factory Engineer workload or Bedrock model call has occurred.** Qualification readiness is not evidence of live workload execution, sustained customer operation, or fleet-scale reliability.
 

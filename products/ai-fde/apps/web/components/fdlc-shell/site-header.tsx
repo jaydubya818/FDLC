@@ -9,6 +9,7 @@ import { Fragment, useEffect, useRef, useState, type KeyboardEvent as ReactKeybo
 import { primary, guide, tryLinks, buildLinks, implementations, secondary, fdlcRepository, type NavLink } from "./global-navigation";
 
 function isCurrent(pathname: string, href: string) {
+  if (href === "/deploy" && (pathname === "/deploy/app" || pathname.startsWith("/deploy/app/"))) return false;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -76,6 +77,7 @@ function NavDropdown({ active, id, label, links, href, onNavigate }: { active: b
     } else if (event.key === "Escape" && open) {
       event.preventDefault();
       setOpen(false);
+      trigger.current?.focus();
     }
   }
 

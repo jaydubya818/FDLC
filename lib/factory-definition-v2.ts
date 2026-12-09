@@ -85,13 +85,20 @@ export function upgradeFactoryDefinition(definition: FactoryDefinition): Factory
     acceptanceCriteria: definition.acceptanceCriteria.map((text, index) => ({ id: `AC-${index + 1}`, text, verifier: defaultVerifier })),
     planBoundaries: [...definition.planBoundaries],
     workOrders: definition.candidateWorkOrders.map((item, index, all) => {
+      const readOnlyInventory = all.length >= 3 && index === 0;
       const last = index === all.length - 1;
+      const readOnly = readOnlyInventory || last;
+      const orderAuthority = readOnlyInventory
+        ? definition.authority.filter((value) => value === "Repository read")
+        : last
+          ? definition.authority.filter((value) => value === "Repository read" || value === "Test execution")
+          : definition.authority.filter((value) => canModify || value !== "Code modification");
       return {
         id: `WO-${index + 1}`,
         name: item.name,
         outcome: item.outcome,
-        scope: last ? [] : scope,
-        authority: last ? definition.authority.filter((value) => value === "Repository read" || value === "Test execution") : definition.authority.filter((value) => canModify || value !== "Code modification"),
+        scope: readOnly ? [] : scope,
+        authority: orderAuthority.length ? orderAuthority : ["Repository read"],
         verifier: defaultVerifier,
         dependsOn: index === 0 ? [] : [`WO-${index}`],
       };
@@ -303,6 +310,132 @@ export function definitionToForm(definition: FactoryDefinitionV2): FactoryForm {
     humanControls: definition.humanControls.map((item) => item.decision),
   };
 }
+
+export type DefinitionDiffEntry = { field: string; before: string; after: string };
+
+/** Compute a field-level diff between two v0.2 definitions before applying or exporting edits. */
+export function compareFactoryDefinitionsV2(original: FactoryDefinitionV2, edited: FactoryDefinitionV2): DefinitionDiffEntry[] {
+  const diffs: DefinitionDiffEntry[] = [];
+  if (original.intent.outcome !== edited.intent.outcome) {
+    diffs.push({ field: "intent.outcome", before: original.intent.outcome, after: edited.intent.outcome });
+  }
+  if (original.budgets.maxAttemptsPerWorkOrder !== edited.budgets.maxAttemptsPerWorkOrder) {
+    diffs.push({
+      field: "budgets.maxAttemptsPerWorkOrder",
+      before: String(original.budgets.maxAttemptsPerWorkOrder),
+      after: String(edited.budgets.maxAttemptsPerWorkOrder),
+    });
+  }
+  if (original.budgets.stopOnAmbiguity !== edited.budgets.stopOnAmbiguity) {
+    diffs.push({
+      field: "budgets.stopOnAmbiguity",
+      before: String(original.budgets.stopOnAmbiguity),
+      after: String(edited.budgets.stopOnAmbiguity),
+    });
+  }
+  if (JSON.stringify(original.planBoundaries) !== JSON.stringify(edited.planBoundaries)) {
+    diffs.push({
+      field: "planBoundaries",
+      before: original.planBoundaries.join(" | "),
+      after: edited.planBoundaries.join(" | "),
+    });
+  }
+  edited.workOrders.forEach((order, index) => {
+    const prev = original.workOrders[index];
+    if (!prev) return;
+    if (JSON.stringify(prev.scope) !== JSON.stringify(order.scope)) {
+      diffs.push({
+        field: `${order.id}.scope`,
+        before: prev.scope.length ? prev.scope.join(", ") : "(read-only)",
+        after: order.scope.length ? order.scope.join(", ") : "(read-only)",
+      });
+    }
+  });
+  edited.verification.forEach((item, index) => {
+    const prev = original.verification[index];
+    if (prev && prev.command !== item.command) {
+      diffs.push({ field: `verification[${index}].command`, before: prev.command, after: item.command });
+    }
+  });
+  edited.humanControls.forEach((item, index) => {
+    const prev = original.humanControls[index];
+    if (prev && prev.when !== item.when) {
+      diffs.push({ field: `humanControls[${index}].when`, before: prev.when, after: item.when });
+    }
+  });
+  return diffs;
+}
+
+/** Bundled API repair preset matching the GET /sum teaching exercise (src/add.js only, 2 attempts). */
+export const apiRepairPresetV2: FactoryDefinitionV2 = {
+  $schema: FACTORY_DEFINITION_V2_SCHEMA_URL,
+  version: "0.2-draft",
+  intent: {
+    outcome: "Repair the GET /sum calculation in src/add.js so 2 + 3 returns 5 without altering the public HTTP contract or protected acceptance tests, and stop before release.",
+    workType: "Bounded API bug repair",
+  },
+  acceptanceCriteria: [
+    { id: "AC-1", text: "GET /sum?a=2&b=3 returns HTTP 200 with { sum: 5 }, including negative and zero inputs.", verifier: "Protected API acceptance suite" },
+    { id: "AC-2", text: "Invalid or missing query parameters return HTTP 400.", verifier: "Protected API acceptance suite" },
+    { id: "AC-3", text: "Unknown paths return HTTP 404 and protected test files remain byte-identical.", verifier: "Protected API acceptance suite" },
+  ],
+  planBoundaries: [
+    "Only src/add.js may be modified (max 1 file changed).",
+    "Forbidden changes: tests/api.test.mjs, tests/add.test.js, src/api.mjs, .env, package.json.",
+    "Stop before any merge, git push, publication, or production deployment.",
+  ],
+  workOrders: [
+    {
+      id: "WO-1",
+      name: "Inspect fixture and failing test",
+      outcome: "Confirm failing AC-1 behavior without modifying any files.",
+      scope: [],
+      authority: ["Repository read"],
+      verifier: "Protected API acceptance suite",
+      dependsOn: [],
+    },
+    {
+      id: "WO-2",
+      name: "Repair GET /sum calculation",
+      outcome: "Update src/add.js to return a + b while leaving protected tests untouched.",
+      scope: ["src/add.js"],
+      authority: ["Repository read", "Code modification", "Test execution"],
+      verifier: "Protected API acceptance suite",
+      dependsOn: ["WO-1"],
+    },
+    {
+      id: "WO-3",
+      name: "Independent verification and review packet",
+      outcome: "Verify exact candidate SHA-256 against protected tests and stop for human release approval.",
+      scope: [],
+      authority: ["Repository read", "Test execution"],
+      verifier: "Protected API acceptance suite",
+      dependsOn: ["WO-2"],
+    },
+  ],
+  authority: [
+    { capability: "Repository read", limit: "Read-only access to the target fixture workspace" },
+    { capability: "Code modification", limit: "Write allowed only to src/add.js; max 1 file; no publication or release" },
+    { capability: "Test execution", limit: "Sandboxed run with no production credentials" },
+  ],
+  verification: [
+    { check: "Protected API acceptance suite", command: "node --test tests/add.test.js tests/api.test.mjs", independent: true },
+  ],
+  humanControls: [
+    { decision: "Approve merge or release", when: "After independent verifier emits PASS bound to the exact candidate SHA-256" },
+  ],
+  budgets: { maxAttemptsPerWorkOrder: 2, stopOnAmbiguity: true },
+  knownFailureModes: [
+    "Producer edits out-of-scope file (.env) or weakens protected acceptance tests (tests/api.test.mjs).",
+    "Producer signs its own verification report (self-verification).",
+    "Candidate files are modified after verification passes (stale-evidence).",
+  ],
+  outcomeMetrics: [
+    "100% pass rate on protected AC-1..AC-3 suite with zero test tampering",
+    "0 unapproved releases; 0 post-release calculation regressions over 7 days",
+  ],
+  provenance: { generatedBy: "fdlc.ai/start (API repair preset)", conceptual: true },
+};
 
 export const exampleFactoryForm: FactoryForm = {
   workType: "Dependency upgrade",

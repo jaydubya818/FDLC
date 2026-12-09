@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { factoryDefinitionBridge, factoryDefinitionNextSteps } from "../../data/maturity-actions";
 import { ArtifactExport } from "./artifact-export";
 import { factoryFormErrors, formatFactoryDefinitionJson, formatFactoryDefinitionMarkdown, formatFactoryDefinitionYaml, generateFactoryDefinition, type FactoryForm } from "../../lib/factory-definition";
-import { definitionToForm, exampleFactoryForm, factoryDefinitionV2Errors, formatFactoryDefinitionV2Json, formatFactoryDefinitionV2Yaml, formRepresentationDifferences, generateFactoryDefinitionV2, parseFactoryDefinition, type FactoryDefinitionV2 } from "../../lib/factory-definition-v2";
+import { apiRepairPresetV2, compareFactoryDefinitionsV2, definitionToForm, exampleFactoryForm, factoryDefinitionV2Errors, formatFactoryDefinitionV2Json, formatFactoryDefinitionV2Yaml, formRepresentationDifferences, generateFactoryDefinitionV2, parseFactoryDefinition, type FactoryDefinitionV2 } from "../../lib/factory-definition-v2";
 
 const workTypes = ["Dependency upgrade", "Vulnerability remediation", "Test repair", "API migration", "Feature implementation", "Documentation update"];
 const authorityOptions = ["Read repositories", "Create branches", "Modify code", "Run tests", "Open pull requests", "Deploy software"];
@@ -82,6 +82,9 @@ export function FactoryBuilder() {
   const [form, setForm] = useState<FactoryForm>(initialForm);
   const [submitted, setSubmitted] = useState(false);
   const [importedReview, setImportedReview] = useState<ImportedReviewState | null>(null);
+  const [v2Draft, setV2Draft] = useState<FactoryDefinitionV2 | null>(null);
+  const [editingV2, setEditingV2] = useState(false);
+  const [presetPreview, setPresetPreview] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"example" | "blank" | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -100,7 +103,10 @@ export function FactoryBuilder() {
     { id: "json-v02", label: "JSON (v0.2)", filename: `${slug}-factory-definition-0.2.json`, mime: "application/json", text: formatFactoryDefinitionV2Json(generateFactoryDefinitionV2(form)) },
     { id: "yaml-v02", label: "YAML (v0.2)", filename: `${slug}-factory-definition-0.2.yaml`, mime: "text/yaml", text: formatFactoryDefinitionV2Yaml(generateFactoryDefinitionV2(form)) },
   ] : [];
-  const importedArtifacts = importedReview ? [
+  const activeV2 = v2Draft ?? importedReview?.definition ?? null;
+  const v2Diffs = importedReview && v2Draft ? compareFactoryDefinitionsV2(importedReview.definition, v2Draft) : [];
+  const v2EditErrors = v2Draft ? factoryDefinitionV2Errors(v2Draft) : [];
+  const importedArtifacts = importedReview && activeV2 ? [
     {
       id: "original",
       label: importedReview.upgradedFrom ? `Original v${importedReview.upgradedFrom} (${importedReview.originalFormat.toUpperCase()})` : `Original (${importedReview.originalFormat.toUpperCase()})`,
@@ -108,8 +114,10 @@ export function FactoryBuilder() {
       mime: importedReview.originalFormat === "json" ? "application/json" : "text/yaml",
       text: importedReview.originalText,
     },
-    { id: "json-v02", label: "JSON (v0.2)", filename: `${slug}-factory-definition-0.2.json`, mime: "application/json", text: formatFactoryDefinitionV2Json(importedReview.definition) },
-    { id: "yaml-v02", label: "YAML (v0.2)", filename: `${slug}-factory-definition-0.2.yaml`, mime: "text/yaml", text: formatFactoryDefinitionV2Yaml(importedReview.definition) },
+    ...(v2EditErrors.length === 0 ? [
+      { id: "json-v02", label: v2Diffs.length ? "Edited JSON (v0.2)" : "JSON (v0.2)", filename: `${slug}-factory-definition-0.2.json`, mime: "application/json", text: formatFactoryDefinitionV2Json(activeV2) },
+      { id: "yaml-v02", label: v2Diffs.length ? "Edited YAML (v0.2)" : "YAML (v0.2)", filename: `${slug}-factory-definition-0.2.yaml`, mime: "text/yaml", text: formatFactoryDefinitionV2Yaml(activeV2) },
+    ] : []),
   ] : [];
 
   useEffect(() => {
@@ -121,7 +129,11 @@ export function FactoryBuilder() {
       setSubmitted(Boolean(draft.submitted));
       if (draft.mode === "imported-review" && draft.importedReview) {
         setImportedReview(draft.importedReview);
+        setV2Draft(structuredClone(draft.importedReview.definition));
       }
+    }
+    if (window.location.hash === "#template=api-repair") {
+      setPresetPreview(true);
     }
     setHydrated(true);
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -155,12 +167,31 @@ export function FactoryBuilder() {
     }
     setConfirmAction(null);
     setImportedReview(null);
+    setV2Draft(null);
+    setEditingV2(false);
+    setPresetPreview(false);
     setStep(0);
     setForm(initialForm);
     setSubmitted(false);
     setImportMessage("");
     requestAnimationFrame(() => focusBuilderSection(stepRef.current));
     try { sessionStorage.removeItem(draftKey); } catch { setStorageFailed(true); }
+  }
+  function loadApiRepairPreset() {
+    const originalText = formatFactoryDefinitionV2Json(apiRepairPresetV2);
+    focusOnGenerate.current = true;
+    setConfirmAction(null);
+    setPresetPreview(false);
+    setSubmitted(false);
+    setImportedReview({
+      originalText,
+      originalFormat: "json",
+      definition: structuredClone(apiRepairPresetV2),
+      lossyDifferences: formRepresentationDifferences(apiRepairPresetV2),
+    });
+    setV2Draft(structuredClone(apiRepairPresetV2));
+    setEditingV2(false);
+    setImportMessage("Loaded the GET /sum API repair preset (src/add.js only, 2 attempts total).");
   }
   function setList(key: "authority" | "verification" | "humanControls", label: string) {
     const value = canonicalValue[label] ?? label;
@@ -206,6 +237,8 @@ export function FactoryBuilder() {
         upgradedFrom: result.upgradedFrom,
         lossyDifferences: allDifferences,
       });
+      setV2Draft(structuredClone(result.definition));
+      setEditingV2(false);
       setImportMessage(
         result.upgradedFrom
           ? `Imported from v${result.upgradedFrom}. Review the inferred v0.2 defaults below; your original file is preserved.`
@@ -225,8 +258,8 @@ export function FactoryBuilder() {
     requestAnimationFrame(() => focusBuilderSection(stepRef.current));
   }
 
-  if (importedReview) {
-    const reviewed = importedReview.definition;
+  if (importedReview && activeV2) {
+    const reviewed = activeV2;
     const canConvertToForm = importedReview.lossyDifferences.length === 0;
     return <section className="factory-result" id="factory-builder" aria-labelledby="factory-result-title" ref={resultRef} tabIndex={-1}>
       {storageFailed
@@ -234,19 +267,72 @@ export function FactoryBuilder() {
         : <p className="builder-storage-note">Saved in this tab only. Download a copy before closing it.</p>}
       <header>
         <div>
-          <p className="section-label">Factory Definition / v{reviewed.version} · Preserved import (read-only)</p>
+          <p className="section-label">Factory Definition / v{reviewed.version} · {v2Diffs.length ? "Edited v0.2 draft (original preserved)" : "Preserved v0.2 review"}</p>
           <h2 id="factory-result-title">{reviewed.intent.workType}</h2>
         </div>
         <div className="builder-header-actions">
-          {canConvertToForm && <button className="button button-dark" onClick={() => { setForm(definitionToForm(reviewed)); setImportedReview(null); setStep(0); }} type="button">Edit in 5-step builder</button>}
+          <button className="button button-dark" onClick={() => setEditingV2((value) => !value)} type="button" aria-expanded={editingV2}>{editingV2 ? "Hide v0.2 field editor" : "Edit fields safely (v0.2)"}</button>
+          {v2Diffs.length > 0 && <button className="button button-light" onClick={() => setV2Draft(structuredClone(importedReview.definition))} type="button">Revert edits</button>}
+          {canConvertToForm && <button className="button button-light" onClick={() => { setForm(definitionToForm(reviewed)); setImportedReview(null); setV2Draft(null); setStep(0); }} type="button">Edit in 5-step builder</button>}
           <button className="button button-light" onClick={() => restart(false)} type="button">Start a blank draft</button>
         </div>
       </header>
       {confirmAction === "blank" && <div className="callout" role="alert"><strong>Discard preserved import and start a blank draft?</strong><p>Download your original copy first if you still need it.</p><div className="builder-actions"><button className="button button-dark" onClick={() => restart(true)} type="button">Confirm blank draft</button><button className="button button-light" onClick={() => setConfirmAction(null)} type="button">Cancel</button></div></div>}
-      {importedReview.lossyDifferences.length > 0 ? (
+      {editingV2 && (
+        <fieldset className="v2-field-editor">
+          <legend>Canonical v0.2 field editor (original file stays unchanged)</legend>
+          <label htmlFor="v2-outcome">Intent outcome</label>
+          <textarea id="v2-outcome" rows={3} value={reviewed.intent.outcome} onChange={(event) => setV2Draft({ ...reviewed, intent: { ...reviewed.intent, outcome: event.target.value } })} />
+          <div className="v2-editor-row">
+            <div>
+              <label htmlFor="v2-max-attempts">Max attempts per Work Order</label>
+              <input id="v2-max-attempts" type="number" min={1} max={10} value={reviewed.budgets.maxAttemptsPerWorkOrder} onChange={(event) => setV2Draft({ ...reviewed, budgets: { ...reviewed.budgets, maxAttemptsPerWorkOrder: Number.parseInt(event.target.value, 10) || 1 } })} />
+            </div>
+            <label className="v2-checkbox-inline">
+              <input type="checkbox" checked={reviewed.budgets.stopOnAmbiguity} onChange={(event) => setV2Draft({ ...reviewed, budgets: { ...reviewed.budgets, stopOnAmbiguity: event.target.checked } })} />
+              <span>Stop on ambiguity</span>
+            </label>
+          </div>
+          {reviewed.workOrders.map((order, idx) => (
+            <div key={order.id}>
+              <label htmlFor={`v2-scope-${order.id}`}>{order.id} ({order.name}) writable path scope (comma-separated, leave blank for read-only)</label>
+              <input id={`v2-scope-${order.id}`} type="text" value={order.scope.join(", ")} onChange={(event) => {
+                const nextScope = event.target.value.split(",").map((s) => s.trim()).filter(Boolean);
+                const nextOrders = reviewed.workOrders.map((item, i) => i === idx ? { ...item, scope: nextScope } : item);
+                setV2Draft({ ...reviewed, workOrders: nextOrders });
+              }} />
+            </div>
+          ))}
+          <label htmlFor="v2-boundaries">Plan boundaries &amp; forbidden changes (one per line)</label>
+          <textarea id="v2-boundaries" rows={4} value={reviewed.planBoundaries.join("\n")} onChange={(event) => setV2Draft({ ...reviewed, planBoundaries: event.target.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean) })} />
+          {reviewed.verification[0] && <>
+            <label htmlFor="v2-command">Independent verification command (stored as text; never executed here)</label>
+            <input id="v2-command" type="text" value={reviewed.verification[0].command} onChange={(event) => {
+              const nextVerification = reviewed.verification.map((item, i) => i === 0 ? { ...item, command: event.target.value } : item);
+              setV2Draft({ ...reviewed, verification: nextVerification });
+            }} />
+          </>}
+          {reviewed.humanControls[0] && <>
+            <label htmlFor="v2-human-when">Human control trigger ({reviewed.humanControls[0].decision})</label>
+            <input id="v2-human-when" type="text" value={reviewed.humanControls[0].when} onChange={(event) => {
+              const nextControls = reviewed.humanControls.map((item, i) => i === 0 ? { ...item, when: event.target.value } : item);
+              setV2Draft({ ...reviewed, humanControls: nextControls });
+            }} />
+          </>}
+          {v2EditErrors.length > 0 && <div className="callout" role="alert"><strong>Fix validation errors before exporting edited v0.2:</strong><ul>{v2EditErrors.map((err) => <li key={err}>{err}</li>)}</ul></div>}
+        </fieldset>
+      )}
+      {v2Diffs.length > 0 && (
+        <aside className="callout" role="status" aria-label="Comparison of proposed edits against original definition">
+          <strong>Review changes before exporting ({v2Diffs.length} field{v2Diffs.length === 1 ? "" : "s"} modified)</strong>
+          <ul>{v2Diffs.map((entry) => <li key={entry.field}><code>{entry.field}</code>: <s>{entry.before}</s> → <strong>{entry.after}</strong></li>)}</ul>
+          <p>Your original file remains available unchanged in the export switcher below.</p>
+        </aside>
+      )}
+      {importedReview.lossyDifferences.length > 0 && !editingV2 && v2Diffs.length === 0 ? (
         <aside className="callout" role="status">
-          <strong>Custom limits protected — read-only review mode</strong>
-          <p>This 5-step editor cannot faithfully edit your custom limits without replacing them with generic defaults. Your original file and exact v0.2 constraints are preserved below without modification.</p>
+          <strong>Custom limits protected</strong>
+          <p>Your original file and exact v0.2 constraints are preserved below without replacing them with generic defaults. Use <strong>Edit fields safely (v0.2)</strong> above to adjust individual fields with a live diff.</p>
           <ul>{importedReview.lossyDifferences.map((diff, index) => <li key={`${diff}-${index}`}>{diff}</li>)}</ul>
         </aside>
       ) : importedReview.upgradedFrom ? (
@@ -323,12 +409,14 @@ export function FactoryBuilder() {
       : <p className="builder-storage-note">Saved in this tab. Download a copy before closing it.</p>}
     <div className="builder-progress"><span>Step {step + 1} of 5</span><div aria-hidden="true"><i style={{ width: `${((step + 1) / 5) * 100}%` }} /></div></div>
     <div className="builder-import">
-      <button className="button button-light" onClick={() => loadExample(false)} type="button">Load an example</button>
+      <button className="button button-light" onClick={() => loadExample(false)} type="button">Load dependency example</button>
+      <button className="button button-light" onClick={() => setPresetPreview(true)} type="button">Preview GET /sum API preset</button>
       <details><summary>Import a Factory Definition (JSON or YAML, v0.1 or v0.2)</summary>
         <label htmlFor="import-definition">Paste a definition</label>
         <textarea id="import-definition" rows={6} value={importText} onChange={(event) => setImportText(event.target.value)} />
         <button className="button button-light" disabled={!importText.trim()} onClick={importDefinition} type="button">Import</button>
       </details>
+      {presetPreview && <div className="callout" role="region" aria-label="API repair preset preview"><strong>Bundled preset: GET /sum API repair (v0.2-draft)</strong><p>Writable scope: <code>src/add.js</code> only · Read-only inventory (WO-1) and verification (WO-3) · Max 2 attempts · Human approval required before release. Does not overwrite your current draft unless you confirm.</p><div className="builder-actions"><button className="button button-dark" onClick={loadApiRepairPreset} type="button">Load API repair preset</button><button className="button button-light" onClick={() => setPresetPreview(false)} type="button">Keep current draft</button></div></div>}
       {confirmAction === "example" && <div className="callout" role="alert"><strong>Replace your current draft with the dependency-upgrade example?</strong><p>Your current answers in this tab will be replaced.</p><div className="builder-actions"><button className="button button-dark" onClick={() => loadExample(true)} type="button">Confirm replace</button><button className="button button-light" onClick={() => setConfirmAction(null)} type="button">Cancel</button></div></div>}
       {importMessage && <p role="status">{importMessage}</p>}
     </div>

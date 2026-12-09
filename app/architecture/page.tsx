@@ -62,7 +62,20 @@ export default function ArchitecturePage() {
     <PageContentsNav items={contents} mobileTitle="Jump to area" title="Architecture areas" variant="rail" />
     <div className="longform-content">
     <LensSwitcher items={systemLenses} />
-    <section className="architecture-overview" id="overview"><ArchitectureDiagram /><p>Trust constrains every area. Learning closes the loop only through governed promotion. The model is replaceable; the control contract is not.</p><p><a href="/guide/appendix/principles#fifty-concepts-to-have-cold">Learn the fifty core concepts →</a> <a href="/guide/appendix/glossary">Open the canonical glossary →</a></p></section>
+    <section className="architecture-overview" id="overview"><ArchitectureDiagram /><p>Trust constrains every area. Learning closes the loop only through governed promotion. The model is replaceable; the control contract is not.</p>
+      <details className="lab-checksum">
+        <summary>Six-area responsibility, failure mode, and replacement matrix (text equivalent)</summary>
+        <p><strong>Authority flows downward:</strong> Intent → Harness → Capability + Model. <strong>Evidence flows upward:</strong> Model/Tools → Harness → Trust (independent verification on exact digest) → Learning.</p>
+        <ul>
+          <li><strong>01 Intent (Product / Eng owner):</strong> Inputs: request + risk tier → Output: bounded WorkOrder &amp; exclusions. Failure: ambiguous scope. Replacement: any issue tracker + Markdown spec / v0.2 Factory Definition.</li>
+          <li><strong>02 Harness (Platform owner):</strong> Inputs: WorkOrder + budgets → Output: leased Attempt + Candidate digest in disposable workspace. Failure: out-of-scope write or runaway retries. Replacement: Git worktree + container / local runner behind same gate.</li>
+          <li><strong>03 Capability (Maintainer):</strong> Inputs: pinned skills + scoped MCP/CLI tools → Output: bounded edit/tool receipts. Failure: unpinned skill or forbidden tool arguments. Replacement: any pinned skill repo + least-privilege tool adapter.</li>
+          <li><strong>04 Model (Engineering owner):</strong> Inputs: minimum-sufficient redacted context → Output: proposed patch/plan (never executes directly). Failure: hallucination, oscillation, cost spike. Replacement: any suitable model profile evaluated on held-out cases.</li>
+          <li><strong>05 Trust (Independent reviewer &amp; Release owner):</strong> Inputs: exact Candidate SHA + protected tests → Output: Verifier Report + separate human Approval. Failure: self-verification, stale digest, or unapproved release. Replacement: isolated CI verifier + protected branch CODEOWNER.</li>
+          <li><strong>06 Learning (Service / Factory owner):</strong> Inputs: production outcomes + failed traces → Output: replayable eval + qualified Factory Version proposal. Failure: unproven live prompt/policy edits. Replacement: versioned eval suite + staged rollout gate.</li>
+        </ul>
+      </details>
+      <p><Link href="/simulator">Trace the Trust boundary on GET /sum →</Link> · <a href="/guide/appendix/principles#fifty-concepts-to-have-cold">Learn the fifty core concepts →</a> · <a href="/guide/appendix/glossary">Open the canonical glossary →</a></p></section>
 
     <section className="architecture-control-boundary" id="control-boundary">
       <SectionHeader eyebrow="The control boundary" title="Intelligence can change. Authority cannot be implicit." description="Models reason and agents act, but neither should own identity, permission, authoritative state, release policy, or the evidence used to judge its work. Those responsibilities belong to the factory around them." />
