@@ -1,0 +1,10 @@
+# Factory Updates review for December 9, 2026
+
+Production and main matched at `312cfc16` with 92 entries. The December 1–9 scan read 33 of 35 watchlist sources and found 51 dated candidates. Two redirects fell outside the collector’s permitted hosts. A direct review of the GitHub changelog recovered the Actions announcement below. The legacy Cursor CLI endpoint was excluded.
+
+- **Resuming cloud work.** The December 9 Codex release lets a script resume a cloud thread and stream structured results. The earlier reconnect item concerns terminal message ordering. The new exercise checks for repeated work after the client changes. [Codex 0.175.0](https://github.com/openai/codex/releases/tag/rust-v0.175.0)
+- **Policy at startup.** Anthropic’s December 8 release describes the optional Gateway requirement `managed.require_loaded_settings`. A paired test can establish whether a client is allowed to send requests before loading its organization’s settings. [Claude Code 2.1.340](https://github.com/anthropics/claude-code/releases/tag/v2.1.340)
+- **Evidence of process.** Ling and colleagues measured adherence to instructions on SWE-bench Pro. Their reported range applies to the four models with the original instructions and a specific harness. The feed suggests checking the order of test and edit events on a team’s own fixture. [December 8 preprint](https://arxiv.org/abs/2612.12229v1)
+- **Responding to exposed credentials.** GitHub’s December 8 release limits log scanning to eligible customers, supported patterns and runs completed after enablement. The exercise uses a fictional incident to check ownership of revocation. [GitHub Actions announcement](https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/)
+
+The review omitted cosmetic CLI changes and repeated coverage of factory definitions. Warp Learn and the previously recorded Lee-Chan perspective provided background on orchestration. The X post was unavailable through the web reader. [Warp Learn](https://www.warp.dev/learn) · [Lee-Chan’s perspective](https://x.com/jleechan2015/status/2119218626293358612)

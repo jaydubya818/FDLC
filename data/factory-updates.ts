@@ -30,9 +30,53 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-08";
+export const factoryUpdatesReviewed = "2026-12-09";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "codex-scripted-cloud-thread-resume",
+    date: "2026-12-09",
+    title: "Scripts can start and resume Codex Cloud tasks",
+    source: "OpenAI",
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.175.0",
+    summary: "Codex 0.175.0 adds cloud execution to the command-line interface. A script can start a task with codex exec --cloud, resume an existing Cloud thread and stream results as JSON.",
+    whyItMatters: "Execution: stop the client after it records a test task’s thread ID. Resume that thread from another runner and check the work log for a second task or a repeated write.",
+    touches: "Execution",
+    tags: ["remote execution", "thread recovery", "automation"],
+  },
+  {
+    id: "claude-gateway-require-loaded-settings",
+    date: "2026-12-08",
+    title: "Claude Code Gateway can require clients to load organization settings",
+    source: "Anthropic",
+    url: "https://github.com/anthropics/claude-code/releases/tag/v2.1.340",
+    summary: "Claude Code 2.1.340 adds a Gateway setting that lets administrators reject requests from clients that have yet to load the organization’s managed settings.",
+    whyItMatters: "Policy: enable the requirement in a test gateway. Send the same request before and after the client loads its settings, then check the gateway’s decision for each attempt.",
+    touches: "Policy",
+    tags: ["managed settings", "gateway", "startup checks"],
+  },
+  {
+    id: "agent-process-requirement-adherence",
+    date: "2026-12-08",
+    title: "How often do coding agents follow the required steps for a repair?",
+    source: "Zipeng Ling and colleagues",
+    url: "https://arxiv.org/abs/2612.12229v1",
+    summary: "In a preprint covering 100 SWE-bench Pro tasks with mini-SWE-agent, Ling and colleagues measured how often four models followed individual process requirements. With the original instructions, average adherence ranged from 38.4% to 52.5% across models.",
+    whyItMatters: "Evidence: for a bug fix that requires reproduction before editing, compare the first failing test’s timestamp with the first edit. Keep the passing rerun alongside both events.",
+    touches: "Evidence",
+    tags: ["process adherence", "repair evidence", "agent evaluation"],
+  },
+  {
+    id: "github-actions-log-secret-alerts",
+    date: "2026-12-08",
+    title: "GitHub can alert teams to exposed credentials in Actions logs",
+    source: "GitHub",
+    url: "https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/",
+    summary: "GitHub made workflow log scanning generally available to Enterprise Cloud customers with Secret Protection or Advanced Security. It checks supported provider patterns in runs that finish after enablement. An alert leaves the exposed credential in the log.",
+    whyItMatters: "Human control: rehearse a mock alert with a fictional credential. Identify who can revoke it, who reviews other runs for exposure and what evidence closes the incident.",
+    touches: "Human control",
+    tags: ["workflow logs", "secret scanning", "incident response"],
+  },
   {
     id: "droid-ci-review-base-guidelines",
     date: "2026-12-08",
