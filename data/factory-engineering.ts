@@ -108,10 +108,11 @@ export const measureImproveTools: readonly MeasureImproveTool[] = [
     number: "01",
     name: "Scorers / online evals",
     question: "Did the run meet a defined quality standard?",
-    description: "LLM-as-a-judge scoring over full traces and artifacts—prompts, tool calls, MCP results, PRs, screenshots. One scorer per dimension (task compliance, architecture quality, test redundancy, tool-call efficiency, custom checks). Include a sampling strategy, scheduled runs, and human scorers for calibration.",
-    fdlcGuardrail: "Calibrate judges against human labels before deploying them; track verifier disagreement (an FDLC benchmark metric) as a signal that scorer confidence is overstated.",
+    description: "LLM-as-a-judge scoring over full traces and artifacts—prompts, tool calls, MCP results, PRs, screenshots. One scorer per dimension (procedure compliance, architecture and code quality, efficiency, verbosity, test redundancy, or custom checks) with a sampling strategy, scheduled runs, and human calibration.",
+    fdlcGuardrail: "Calibrate judges against human labels before deploying them; track verifier disagreement (an FDLC benchmark metric) and scoring token spend beside factory cost metrics so scorer confidence is never overstated.",
     sources: [
       { label: "Warp, 'Using LLM-as-a-judge scoring' (Sep 18, 2026)", url: "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory" },
+      { label: "Warp Learn, 'Unit 3: Measure and improve' (Dec 8, 2026)", url: "https://www.warp.dev/learn/build-a-self-improving-software-factory/measure-and-improve" },
     ],
   },
   {
@@ -122,6 +123,7 @@ export const measureImproveTools: readonly MeasureImproveTool[] = [
     fdlcGuardrail: "Proposals are Improvement Candidates: they enter FDLC's Learning stage and require an authorized human to approve activation. Agents propose; humans accept.",
     sources: [
       { label: "Ben Holmes, 'The road to self-improving software' (Oct 15, 2026)", url: "https://x.com/BHolmesDev/status/2110793920930107817" },
+      { label: "Warp Learn, 'Close the self-improvement loop' (Dec 8, 2026)", url: "https://www.warp.dev/learn/build-a-self-improving-software-factory/close-the-self-improvement-loop" },
     ],
   },
   {
@@ -217,10 +219,11 @@ export const verificationPractice = {
     ],
   },
   reviewAgentLoop: {
-    description: "A reviewer can return a specific failing check to the producer. Keep the evidence from both attempts and escalate a disagreement to the owner.",
-    fdlcNote: "An independent review supplies evidence. The named owner decides whether to accept the change.",
+    description: "Give an independent evaluator read-only access (no edit tools and no shared builder transcript) in an isolated worktree so it reruns checks, captures fresh evidence, and returns specific failures to the producer before a serialized merge queue. Keep evidence from every attempt and escalate disagreements to the owner.",
+    fdlcNote: "An independent review supplies evidence; no agent evaluates its own work. The named owner decides whether to accept the change.",
     sources: [
       { label: "FDLC testing strategy for agentic changes", url: "/guide/04-prove/28-testing-strategy-for-agentic-change" },
+      { label: "Akshay Pachaar, 'Anatomy of an AI Software Factory' (Dec 8, 2026)", url: "https://x.com/akshay_pachaar/status/2130310275698245713" },
     ],
   },
 } as const;
@@ -253,8 +256,8 @@ export const rolloutTactics: readonly RolloutTactic[] = [
     description: "Record who can accept the candidate, stop the workflow and approve a restart after recovery.",
   },
   {
-    number: "05", name: "Use the team’s normal intake",
-    description: "Send requests through the issue tracker or review queue the team already uses. Return evidence and the final decision to the same request.",
+    number: "05", name: "Use the team’s normal intake and CI/CD",
+    description: "Layer agent workflows onto the issue tracker, CI/CD pipeline (such as GitHub Actions or Jenkins), and review queue the team already operates—you do not need to replace existing delivery tooling to start. Return evidence and the final decision to the same request.",
   },
   {
     number: "06", name: "Agree on a baseline",
@@ -367,6 +370,8 @@ export const factoryEngineeringDebate = {
 // ─── Sources ─────────────────────────────────────────────────────────────────
 
 export const factoryEngineeringPageSources = [
+  { label: "Warp Learn, 'Unit 3: Measure and improve' (Dec 8, 2026)", url: "https://www.warp.dev/learn/build-a-self-improving-software-factory/measure-and-improve" },
+  { label: "Akshay Pachaar, 'Anatomy of an AI Software Factory' (Dec 8, 2026)", url: "https://x.com/akshay_pachaar/status/2130310275698245713" },
   { label: "How Warp Factories work", url: "https://docs.warp.dev/factories/how-factories-work/" },
   { label: "Ben Holmes, 'Becoming a factory engineer' (Nov 19, 2026)", url: "https://www.warp.dev/blog/factory-engineering-software-factories" },
   { label: "Warp, 'Addressing the code review bottleneck' (Nov 5, 2026)", url: "https://www.warp.dev/blog/agent-code-review-bottleneck" },
