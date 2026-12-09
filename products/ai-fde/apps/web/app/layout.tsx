@@ -23,7 +23,10 @@ export default function RootLayout({
           Skip to main content
         </a>
         <SiteHeader />
-        <nav aria-label="Workspace breadcrumb" className="ai-fde-product-context">
+        <nav
+          aria-label="Workspace breadcrumb"
+          className="ai-fde-product-context"
+        >
           <a href="/deploy">AI-FDE</a>
           <span aria-hidden="true"> / </span>
           <a href="/deploy/app">Factory Definition Workspace</a>
