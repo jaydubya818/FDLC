@@ -29,7 +29,7 @@ export default function Home() {
               <Link className="button button-dark" href="/in-5-minutes">Experience FDLC in 5 Minutes</Link>
               <Link className="button button-light" href="/framework">Explore the Framework</Link>
             </div>
-            <p className="hero-audience">For engineering leaders and teams building reliable AI software delivery. Use it with your own agents, models and tools.</p>
+            <p className="hero-audience">Browser only · no account or setup required. For engineering leaders and teams building reliable AI software delivery. Use it with your own agents, models and tools.</p>
           </div>
           <aside className="hero-model hero-value-model" aria-labelledby="hero-model-title">
             <div className="model-chrome"><span>How the framework works</span><span>01—04</span></div>
@@ -73,7 +73,7 @@ export default function Home() {
           <div className="adoption-action-grid" id="your-path">
             {homepageActions.map(([label, title, description, href, action]) => <Link href={href} key={label}><span>{label}</span><h3>{title}</h3><p>{description}</p><strong>{action} →</strong></Link>)}
           </div>
-          <nav className="adoption-reference-links" aria-label="Go deeper">{homepageReferences.map(([label, href]) => href.startsWith("/guide") ? <a href={href} key={href}>{label}</a> : <Link href={href} key={href}>{label}</Link>)}</nav>
+          <nav className="adoption-reference-links" aria-label="Go deeper"><Link href="/simulator">Try a release decision →</Link>{homepageReferences.map(([label, href]) => href.startsWith("/guide") ? <a href={href} key={href}>{label}</a> : <Link href={href} key={href}>{label}</Link>)}</nav>
         </section>
 
 
@@ -124,7 +124,7 @@ export default function Home() {
 
         <section className="content-section adoption-enterprise">
           <div><p className="section-label">Need help applying FDLC?</p><h2>Start with one bounded factory line.</h2></div>
-          <div><p>AI-FDE (Preview) helps an accountable human Factory Deployed Engineer turn reviewed enterprise evidence into an approved Factory Definition, ready for qualification on the runtime you choose. FDLC does not require it.</p><div className="hero-actions"><Link className="button button-dark" href="/deploy">Explore AI-FDE</Link><Link className="text-action" href="/enterprise">Enterprise path →</Link></div></div>
+          <div><p>Draft a reviewable Factory Definition in your browser or reproduce the exact evidence checks locally with Node. For guided enterprise discovery, optional AI-FDE (Preview) helps an accountable human Factory Deployed Engineer turn reviewed evidence into a Factory Definition.</p><div className="hero-actions"><Link className="button button-dark" href="/start">Define your factory line</Link><Link className="button button-light" href="/lab">Run the Reference Lab</Link><Link className="text-action" href="/deploy">Explore AI-FDE (Preview) →</Link><Link className="text-action" href="/enterprise">Enterprise path →</Link></div></div>
         </section>
       </main>
       <SiteFooter />

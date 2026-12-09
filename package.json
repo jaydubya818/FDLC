@@ -36,7 +36,9 @@
     "shell:check": "node scripts/sync-ai-fde-shell.mjs --check",
     "starter:pack": "python3 scripts/package-factory-starter.py",
     "starter:check": "python3 scripts/package-factory-starter.py --check",
-    "starter:test": "node --test factory-starter/test/*.test.mjs"
+    "starter:test": "node --test factory-starter/test/*.test.mjs",
+    "lab:check": "python3 scripts/package-reference-lab.py --check",
+    "lab:test": "node --test reference-factory/contract.test.mjs"
   },
   "dependencies": {
     "@vercel/microfrontends": "2.4.0",

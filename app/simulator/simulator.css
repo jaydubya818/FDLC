@@ -1,4 +1,9 @@
-.factory-experience { max-width: 1120px; width: calc(100% - 40px); margin: 40px auto 64px; display: grid; gap: 24px; }
+.factory-experience { max-width: 1120px; width: calc(100% - 40px); margin: 24px auto 64px; display: grid; gap: 24px; }
+.experience-quickstart { padding: 18px 20px; border: 1px solid var(--green); border-radius: var(--radius-card); background: var(--sage); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+.experience-quickstart-copy { margin: 6px 0 0; max-width: 58ch; color: var(--ink); font-size: 15px; line-height: 1.5; }
+.experience-quickstart-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.experience-shortcut-note { margin: -8px 0 0; padding: 10px 14px; border-left: 3px solid var(--green); background: var(--surface); color: var(--ink); font-size: 14px; }
+.experience-predict { margin: 10px 0; padding: 12px 14px; border-left: 3px solid var(--amber); background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.55; }
 .experience-heading { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: end; }
 .experience-heading p { margin: 8px 0 0; color: var(--muted); line-height: 1.6; }
 .experience-heading a, .experience-sample-note a { text-decoration: underline; text-underline-offset: 3px; }

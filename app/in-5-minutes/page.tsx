@@ -170,6 +170,7 @@ export default function FiveMinuteWalkthroughPage() {
 
     <section className="example-next-section" id="next-steps">
       <div className="example-inner"><SectionHeader eyebrow="10 / Next steps" title="Move from mental model to one bounded factory line." />
+        <aside className="callout"><strong>Next example: from dependency upgrade to one small API fix</strong><p>This walkthrough showed dependency modernization across a service. Next, test the exact same scope, independent-evidence, and human-approval boundaries on a single <code>GET /sum</code> calculation fix in the browser simulator — nothing is deployed.</p></aside>
         <NextSteps {...pageHandoffs["in-5-minutes"]} />
         <p className="example-footer-note">This walkthrough is a canonical example, not a certification of production readiness. The discipline is open. The reference implementation shows its limits. The value is determined by verified outcomes. Mission Control’s current capability boundaries are documented on the <Link href="/mission-control#capabilities">Mission Control page →</Link></p>
       </div>

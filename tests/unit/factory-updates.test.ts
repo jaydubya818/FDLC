@@ -5,7 +5,9 @@ import { factoryUpdates, factoryUpdatesReviewed, fdlcCapabilities, fdlcStages } 
 const touchpoints = new Set<string>([...fdlcStages, ...fdlcCapabilities]);
 
 test("Factory Updates entries are complete, sourced, unique, and newest first", () => {
-  assert.ok(factoryUpdates.length >= 6, "retain historical entries as the feed grows");
+  assert.ok(factoryUpdates.length >= 96, "retain all 96+ historical entries as the feed grows");
+  assert.ok(factoryUpdates.some((u) => u.id === "opsera-forge-ai-native-software-factory" && u.date === "2026-10-29"), "oldest Dec-9-audited entry preserved");
+  assert.ok(factoryUpdates.some((u) => u.id === "codex-scripted-cloud-thread-resume" && u.date === "2026-12-09"), "newest Dec-9-audited entry preserved");
   assert.match(factoryUpdatesReviewed, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(factoryUpdatesReviewed <= new Date().toISOString().slice(0, 10), "review date must not be in the future");
   const ids = new Set<string>();

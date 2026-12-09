@@ -44,3 +44,12 @@ test("serializes shareable results and exports markdown without claiming certifi
   assert.match(markdown, /- Build a Factory Definition/);
 });
 
+test("WP-04: an all-level-five self-assessment does not invent fake priority gaps", () => {
+  const answers = Object.fromEntries(maturityDimensions.map((dimension) => [dimension.id, 5]));
+  const result = scoreMaturity(answers);
+  assert.equal(result.score, 5);
+  assert.deepEqual(result.gaps, []);
+  const markdown = formatMaturityMarkdown(result, ["Recheck independent evidence"]);
+  assert.match(markdown, /None reported at L5/);
+});
+

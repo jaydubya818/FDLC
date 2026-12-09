@@ -9,7 +9,7 @@ export function LifecycleDiagram({ detailed = false }: { detailed?: boolean }) {
         {lifecycleStages.map((stage) => detailed ? (
           <li id={stage.id} key={stage.id}>
             <ResponsiveDetails className="model-disclosure">
-              <summary><span>{String(stage.number).padStart(2, "0")}</span><strong>{stage.name}</strong><small>Expand</small></summary>
+              <summary><span>{String(stage.number).padStart(2, "0")}</span><strong>{stage.name}</strong><small className="disclosure-status"><span className="when-closed">Expand</span><span className="when-open">Collapse</span></small></summary>
               <div className="model-disclosure-body"><p>{stage.purpose}</p><ul>{stage.activities.map((activity) => <li key={activity}>{activity}</li>)}</ul><em>Output · {stage.output}</em></div>
             </ResponsiveDetails>
           </li>

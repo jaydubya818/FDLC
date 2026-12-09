@@ -135,6 +135,15 @@ const PROFILES: Profile[] = [
 export const hostedDemoEnabled =
   process.env.NEXT_PUBLIC_AI_FDE_HOSTED_DEMO === "true";
 
+export function resetHostedDemoState(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage access can be blocked in restricted browser contexts.
+  }
+}
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }

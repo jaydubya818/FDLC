@@ -16,9 +16,11 @@ export function SiteFooter() {
         {footerGroups.map(([title, links]) => (
           <nav aria-label={`${title} links`} className="global-footer-group" key={title}>
             <strong>{title}</strong>
-            {links.map(([label, href]) => href.startsWith("/guide")
-              ? <a href={href} key={href}>{label}</a>
-              : <Link href={href} key={href}>{label}{href.startsWith("http") && <span aria-hidden="true"> ↗</span>}</Link>)}
+            {links.map(([label, href]) => href.startsWith("http")
+              ? <a href={href} key={href} rel="noreferrer" target="_blank">{label}<span aria-hidden="true"> ↗</span></a>
+              : href.startsWith("/guide")
+                ? <a href={href} key={href}>{label}</a>
+                : <Link href={href} key={href}>{label}</Link>)}
           </nav>
         ))}
       </div>

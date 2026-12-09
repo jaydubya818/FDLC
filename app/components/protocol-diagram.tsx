@@ -7,7 +7,7 @@ export function ProtocolDiagram({ detailed = false }: { detailed?: boolean }) {
       {protocolSteps.map((step) => detailed ? (
         <li key={step.id}>
           <ResponsiveDetails className="model-disclosure">
-            <summary><span>{String(step.number).padStart(2, "0")}</span><strong>{step.name}</strong><small>Expand</small></summary>
+            <summary><span>{String(step.number).padStart(2, "0")}</span><strong>{step.name}</strong><small className="disclosure-status"><span className="when-closed">Expand</span><span className="when-open">Collapse</span></small></summary>
             <div className="model-disclosure-body"><p>{step.question}</p><em>{step.requiredProof}</em></div>
           </ResponsiveDetails>
         </li>

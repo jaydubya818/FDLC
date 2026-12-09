@@ -107,11 +107,11 @@ The repository does not claim production readiness or realized customer ROI. Cur
 
 ## Hosted demonstrations
 
-[Open the current production demonstration](https://ai-fde-agent.vercel.app).
+[Open the current composed production demonstration](https://fdlc.ai/deploy/app) (proxied by root `vercel.json` to `https://ai-fde-jaydubya818.vercel.app/deploy/app`).
 
 The alias runs the explicitly labeled, deterministic, synthetic operator workflow. Source revision `21305bbdb64b86bade75f4673d3e1a8233a2922e` passed the full trust, contract, build, browser, accessibility, and design-partner gates on 2026-09-14 before the subtree import. This qualifies that exact source revision; it does not qualify later FDLC changes or live operation.
 
-Demo state is stored in the evaluator's browser. It can be reset by clearing site data. The hosted demo makes no model call, accepts no customer data, and does not claim live PostgreSQL isolation, Auth0 validation, a persistent worker, AWS object storage, Bedrock extraction, or production readiness. Those capabilities remain on the real FastAPI deployment path and fail closed until their external gates are satisfied.
+Demo state is stored in the evaluator's browser under `localStorage["ai-fde-hosted-demo-v3"]`. It can be reset via the **Reset synthetic demo** control (or by clearing site data). The hosted demo makes no model call, accepts no customer data, and does not claim live PostgreSQL isolation, Auth0 validation, a persistent worker, AWS object storage, Bedrock extraction, or production readiness. Those capabilities remain on the real FastAPI deployment path and fail closed until their external gates are satisfied.
 
 After the FDLC subtree import, run product commands from `products/ai-fde/`. The standalone Vercel project root remains `apps/web` relative to that product directory. The checked-in Vercel build command supplies two non-secret safety values, and the Next.js configuration fails the build if either value is absent or changed:
 

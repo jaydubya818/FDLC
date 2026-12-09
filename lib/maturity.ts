@@ -24,7 +24,7 @@ export function scoreMaturity(answers: MaturityAnswers): MaturityResult {
     score,
     level,
     strengths: sorted.filter((item) => item.score >= 4).sort((a, b) => b.score - a.score).slice(0, 3).map((item) => item.name),
-    gaps: sorted.slice(0, 3).map((item) => item.name),
+    gaps: sorted.filter((item) => item.score < 5).slice(0, 3).map((item) => item.name),
     answered: scored.length,
   };
 }

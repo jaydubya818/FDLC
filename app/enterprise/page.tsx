@@ -17,8 +17,10 @@ const contents = [
   { label: "Factory portfolio", href: "#factory-portfolio" },
   { label: "Routing and dependencies", href: "#routing" },
   { label: "Verification", href: "#verification" },
-  { label: "Operating domains", href: "#operating-domains" },
+  { label: "Factory versioning", href: "#factory-versioning" },
   { label: "Enterprise readiness", href: "#readiness" },
+  { label: "Operating domains", href: "#operating-domains" },
+  { label: "Adoption path", href: "#adoption" },
   { label: "Adoption and pricing", href: "#pricing" },
 ] as const;
 

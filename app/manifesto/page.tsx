@@ -12,6 +12,18 @@ import { pageMetadata } from "../../lib/metadata";
 export const metadata: Metadata = pageMetadata("Manifesto", "Ten principles for designing AI software factories that are bounded, inspectable, recoverable, and accountable to real outcomes.", "/manifesto");
 
 const principleIndex = ["Explicit intent", "Governed plans", "Bounded authority", "Safe execution", "Independent verification", "Evidence gates", "Earned autonomy", "Human judgment", "Governed learning", "Verified outcomes"] as const;
+const principlePractice: readonly [string, string][] = [
+  ["/start#template=api-repair", "Practice: define AC-1..AC-3 and forbidden paths in the builder →"],
+  ["/in-5-minutes#artifacts", "Practice: trace Intent → Plan → WorkOrder records →"],
+  ["/simulator", "Counterexample: watch an out-of-scope .env write block in the Simulator →"],
+  ["/lab", "Practice: inspect local sandbox limits in the Reference Lab →"],
+  ["/simulator", "Counterexample: trigger self-verification and stale-evidence blocks →"],
+  ["/lab", "Counterexample: run node lab.mjs missing to see fail-closed gating →"],
+  ["/factory-engineering", "Practice: review scorers, replay suites, and incremental rollout →"],
+  ["/simulator", "Practice: stop at WAIT in the Human approval required scenario →"],
+  ["/lab", "Practice: run node lab.mjs recovery to see retained failed history →"],
+  ["/benchmarks", "Practice: compare verified outcomes against vanity activity counts →"],
+];
 const contents = principleIndex.map((label, index) => ({ label: `${String(index + 1).padStart(2, "0")} ${label}`, href: `#principle-${index + 1}` as `#${string}` }));
 
 export default function ManifestoPage() {
@@ -39,10 +51,13 @@ export default function ManifestoPage() {
       <div><p className="section-label">The ten principles</p><strong>Read in sequence or jump directly.</strong></div>
       <ol>{principleIndex.map((label, index) => <li key={label}><a href={`#principle-${index + 1}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{label}</strong></a></li>)}</ol>
     </nav>
-    <ol className="manifesto-list">{manifesto.map((item) => <li id={`principle-${item.number}`} key={item.number}>
-      <span>{String(item.number).padStart(2, "0")}</span>
-      <div><p className="manifesto-principle-topic">{principleIndex[item.number - 1]}</p><h2>{item.principle}</h2><p>{item.explanation}</p><aside aria-label={`Implementation implication for principle ${item.number}`}><strong>Implementation implication</strong><p>{item.implication}</p></aside></div>
-    </li>)}</ol>
+    <ol className="manifesto-list">{manifesto.map((item) => {
+      const [practiceHref, practiceLabel] = principlePractice[item.number - 1];
+      return <li id={`principle-${item.number}`} key={item.number}>
+        <span>{String(item.number).padStart(2, "0")}</span>
+        <div><p className="manifesto-principle-topic">{principleIndex[item.number - 1]}</p><h2>{item.principle}</h2><p>{item.explanation}</p><aside aria-label={`Implementation implication for principle ${item.number}`}><strong>Implementation implication</strong><p>{item.implication}</p><p><Link className="text-action" href={practiceHref}>{practiceLabel}</Link></p></aside></div>
+      </li>;
+    })}</ol>
     <section className="manifesto-invariant">
       <StateBoundary eyebrow="The operational invariant" explanation="These are distinct states with distinct owners and evidence requirements. Collapsing them turns a governed factory into faster guessing." mode="primary" warning="Autonomy without evidence is just faster guessing." />
     </section>
