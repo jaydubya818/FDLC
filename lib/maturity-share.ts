@@ -23,7 +23,7 @@ export function parseMaturityAnswers(search: string): MaturityAnswers {
 }
 
 export function formatMaturityMarkdown(result: MaturityResult, nextActions: readonly string[]) {
-  const gaps = result.gaps.slice(0, 3).map((gap) => `- ${gap}`).join("\n") || "- No scored gaps yet.";
+  const gaps = result.gaps.slice(0, 3).map((gap) => `- ${gap}`).join("\n") || "- None reported at L5 (recheck independent evidence before expanding autonomy).";
   const actions = nextActions.map((action) => `- ${action}`).join("\n");
   return `# FDLC maturity assessment
 

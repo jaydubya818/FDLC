@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyFix, artifactChain, faults, newRun, runStatus, runToEnd, stepRun, toggleFault, type FaultId, decideRun, scenarioRun } from "../../lib/runtime-simulator.ts";
+import { applyFix, artifactChain, attemptChangeSummary, faults, newRun, runStatus, runToEnd, stepRun, toggleFault, type FaultId, decideRun, scenarioRun } from "../../lib/runtime-simulator.ts";
 
 test("a fault-free run produces all eleven teaching steps in order", () => {
   const run = runToEnd(newRun());
@@ -96,4 +96,29 @@ test("multiple injected faults cannot spend more than the one-correction budget"
   assert.match(second.blocked!.fix, /budget is exhausted/);
   assert.equal(applyFix(second, "failed-verification"), second);
   assert.equal(runToEnd(second), second);
+});
+
+test("WP-02: stale evidence names the actual recovered candidate ID and preserves prior evidence", () => {
+  const first = runToEnd(newRun(["failed-verification", "stale-evidence"]));
+  assert.equal(first.blocked?.fault, "failed-verification");
+  assert.equal(first.evidence.length, 1);
+  const recovered = applyFix(first, "failed-verification");
+  assert.equal(recovered.candidate, "7c2e5a9");
+  const stale = runToEnd(recovered);
+  assert.equal(stale.blocked?.fault, "stale-evidence");
+  assert.match(stale.blocked!.reason, /9f3c1e2/);
+  assert.match(stale.blocked!.reason, /7c2e5a9/);
+  assert.doesNotMatch(stale.blocked!.reason, /4b7a0d1/);
+  assert.equal(stale.evidence.length, 2);
+  const rechecked = runToEnd(applyFix(stale, "stale-evidence"));
+  assert.equal(runStatus(rechecked), "complete");
+  assert.equal(rechecked.attempt, 2, "stale re-verification must not reset correction count");
+  assert.deepEqual(rechecked.evidence.map((e) => e.result), ["FAIL", "FAIL", "PASS"]);
+});
+
+test("WP-02: attempt change summary matches authority-exceeded .env breach", () => {
+  const scopeBlocked = runToEnd(newRun(["authority-exceeded"]));
+  assert.equal(scopeBlocked.blocked?.fault, "authority-exceeded");
+  assert.match(attemptChangeSummary(scopeBlocked), /\.env/);
+  assert.doesNotMatch(attemptChangeSummary(scopeBlocked), /replace subtraction with addition/);
 });

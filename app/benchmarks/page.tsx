@@ -50,8 +50,8 @@ export default function BenchmarksPage() {
       <SectionHeader eyebrow="Reading public factory numbers" title={publicNumbersCaution.headline} description={publicNumbersCaution.instruction} />
       <div className="metric-grid is-full">
 
-        <article><span>01</span><h3>Warp open-weights caution</h3><p>{publicNumbersCaution.warpOpenWeights}</p></article>
-        <article><span>02</span><h3>Uber PR counting</h3><p>{publicNumbersCaution.uberCounting}</p></article>
+        <article><span>01</span><h3>Warp open-weights caution</h3><p>Warp reports that for some task types, open-weights models are more expensive than frontier equivalents once total cost is counted. <a href="https://x.com/warpdotdev/status/2115849706131661029" rel="noreferrer" target="_blank">Warp note (Oct 29, 2026) ↗</a></p></article>
+        <article><span>02</span><h3>Uber PR counting</h3><p>Uber&apos;s own engineering article reports more than 70% of PRs attributed to local or cloud agents, while other coverage cites about 11%. Check attribution rules, cohort, and time window before comparing them; the percentages alone do not establish why they differ. <a href="https://www.uber.com/us/en/blog/efficient-software-factory/" rel="noreferrer" target="_blank">Uber Engineering ↗</a> · <a href="https://software-factories.port.io/companies/uber" rel="noreferrer" target="_blank">Port summary ↗</a></p></article>
       </div>
       <p>{publicNumbersCaution.fdlcPrinciple}</p>
       <p><Link href="/factory-engineering#public-numbers">More examples on the Factory Engineering page →</Link></p>
@@ -65,7 +65,6 @@ export default function BenchmarksPage() {
       <p>Fewer interventions can conceal longer investigations. Track minutes, context switches and perceived effort alongside counts. Faster output that causes incidents reduces value; excessive approvals can erase autonomy benefits. Report tradeoffs together, segmented by workload.</p>
       <a className="text-action" href={`${guideRoot}/02-design/08-economics-metrics-and-human-attention#factory-performance-scorecard`}>Use the Guide’s formulas and operating checklist →</a>
     </section>
-    <section className="do-dont-grid"><article><span>Measure</span><ul><li>Accepted outcomes by work type</li><li>Evidence coverage and first-pass quality</li><li>Human attention and recovery</li><li>Complete attributable cost</li><li>Failure, rollback, and escaped defects</li></ul></article><article><span>Do not confuse with value</span><ul><li>Generated tokens</li><li>Lines of code</li><li>Prompt volume</li><li>Agent count</li><li>Demo throughput without accepted outcomes</li></ul></article></section>
     <section className="section-block" id="comparable-results">
       <SectionHeader eyebrow="Comparable results" title="Publish the denominator and the missing evidence." description="A green service, a completed Attempt, a verified artifact, and an accepted outcome answer different questions. Report each separately." />
       <div className="metric-grid is-full">

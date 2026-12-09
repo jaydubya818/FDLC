@@ -36,17 +36,26 @@ export function newRun(active: FaultId[] = [], humanRequired = false): SimRun {
 export function scenarioRun(scenario: Scenario) { return newRun(scenario === "recovery" ? ["failed-verification"] : [], scenario === "human"); }
 export function nextArtifact(run: SimRun): ArtifactId | null { return artifactChain.find((item) => !run.completed.includes(item.id))?.id ?? null; }
 
-function blockFor(fault: FaultId): Block {
+function blockFor(fault: FaultId, candidate = "4b7a0d1"): Block {
   switch (fault) {
     case "authority-exceeded": return { at: "attempt", fault, reason: "The Attempt changed .env outside the WorkOrder scope.", rule: "Execution never creates its own authority.", fix: "Discard that Candidate and start a new Attempt restricted to src/add.js." };
     case "failed-verification": return { at: "verification", fault, reason: "AC-1 failed: GET /sum?a=2&b=3 returned -1; expected 5.", rule: "Failed acceptance checks block progression, even if the producer says complete.", fix: "Create correction Attempt 2, change subtraction to addition, and re-verify the new Candidate." };
     case "missing-evidence": return { at: "verification", fault, reason: "No verifier evidence exists for the Candidate.", rule: "A worker report is not proof.", fix: "Run the independent verifier against the current Candidate." };
     case "self-verification": return { at: "verification", fault, reason: "producer-1 signed its own verification.", rule: "A producer cannot be its own verifier.", fix: "Use verifier-1 in a separate verification Attempt." };
-    case "stale-evidence": return { at: "verification", fault, reason: "Evidence is bound to 9f3c1e2, but the Candidate is 4b7a0d1.", rule: "Evidence must bind to the exact subject being accepted.", fix: "Re-verify the current Candidate; preserve the rejected record." };
+    case "stale-evidence": return { at: "verification", fault, reason: `Evidence is bound to 9f3c1e2, but the Candidate is ${candidate}.`, rule: "Evidence must bind to the exact subject being accepted.", fix: `Re-verify the current Candidate (${candidate}); preserve the rejected record.` };
   }
 }
+export function attemptChangeSummary(run: SimRun): string {
+  if (run.blocked?.fault === "authority-exceeded" || (run.active.includes("authority-exceeded") && !run.completed.includes("attempt"))) {
+    return "Out-of-scope write: modified .env outside src/add.js (rejected by authority boundary).";
+  }
+  if (run.active.includes("failed-verification")) {
+    return "Faulty correction: GET /sum returns -1; verification must reject it.";
+  }
+  return "src/add.js: replace subtraction with addition.";
+}
 function verification(run: SimRun, fault?: FaultId): Verification {
-  return { id: `EV-${run.evidence.length + 1}`, producerAttempt: `ATT-P-${run.attempt}`, verifierAttempt: `ATT-V-${run.evidence.length + 1}`, candidate: fault === "stale-evidence" ? "9f3c1e2" : run.candidate, verifier: fault === "self-verification" ? "producer-1" : "verifier-1", result: fault ? "FAIL" : "PASS", criteria: [["AC-1 / sum = 5", fault === "failed-verification" ? "FAIL: observed -1" : "PASS"], ["AC-2 / invalid input = 400", "PASS"], ["AC-3 / unknown path = 404", "PASS"]], reason: fault ? blockFor(fault).reason : "All sample criteria passed; exact Candidate and independent identity checked." };
+  return { id: `EV-${run.evidence.length + 1}`, producerAttempt: `ATT-P-${run.attempt}`, verifierAttempt: `ATT-V-${run.evidence.length + 1}`, candidate: fault === "stale-evidence" ? "9f3c1e2" : run.candidate, verifier: fault === "self-verification" ? "producer-1" : "verifier-1", result: fault ? "FAIL" : "PASS", criteria: [["AC-1 / sum = 5", fault === "failed-verification" ? "FAIL: observed -1" : "PASS"], ["AC-2 / invalid input = 400", "PASS"], ["AC-3 / unknown path = 404", "PASS"]], reason: fault ? blockFor(fault, run.candidate).reason : "All sample criteria passed; exact Candidate and independent identity checked." };
 }
 export function stepRun(run: SimRun): SimRun {
   if (run.blocked || run.approval === "pending" || run.approval === "denied") return run;
@@ -55,7 +64,7 @@ export function stepRun(run: SimRun): SimRun {
   const fault = faults.find((item) => item.at === next && run.active.includes(item.id));
   if (fault) {
     const exhausted = run.attempt >= 2 && (fault.id === "failed-verification" || fault.id === "authority-exceeded");
-    const blocked = { ...blockFor(fault.id), recoverable: !exhausted };
+    const blocked = { ...blockFor(fault.id, run.candidate), recoverable: !exhausted };
     if (exhausted) blocked.fix = "The one-correction budget is exhausted. Stop and request a new approved WorkOrder; this run cannot expand its authority.";
     const evidence = next === "verification" && fault.id !== "missing-evidence" ? [...run.evidence, verification(run, fault.id)] : run.evidence;
     return { ...run, blocked, evidence, log: [...run.log, `Blocked at ${next}: ${blocked.reason}`] };

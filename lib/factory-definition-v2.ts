@@ -118,14 +118,61 @@ export function formatFactoryDefinitionV2Yaml(definition: FactoryDefinitionV2) {
   return stringify(definition);
 }
 
+const ALLOWED_V2_TOP_LEVEL_KEYS = new Set([
+  "$schema",
+  "version",
+  "intent",
+  "acceptanceCriteria",
+  "planBoundaries",
+  "workOrders",
+  "authority",
+  "verification",
+  "humanControls",
+  "budgets",
+  "knownFailureModes",
+  "outcomeMetrics",
+  "provenance",
+]);
+
+export const MAX_IMPORT_BYTES = 128 * 1024;
+
 const isString = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 const isStringArray = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
+const isNonEmptyStringArray = (value: unknown): value is string[] => Array.isArray(value) && value.length > 0 && value.every((item) => isString(item));
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** Structural validation of a v0.2 definition. Returns human-readable errors. */
+function hasDependencyCycle(workOrders: Array<{ id: string; dependsOn: string[] }>): string | null {
+  const byId = new Map(workOrders.map((item) => [item.id, item.dependsOn]));
+  const state = new Map<string, 1 | 2>();
+  const visit = (id: string): string | null => {
+    const current = state.get(id);
+    if (current === 1) return id;
+    if (current === 2) return null;
+    state.set(id, 1);
+    for (const dep of byId.get(id) ?? []) {
+      if (byId.has(dep)) {
+        const cycle = visit(dep);
+        if (cycle) return cycle;
+      }
+    }
+    state.set(id, 2);
+    return null;
+  };
+  for (const item of workOrders) {
+    const cycle = visit(item.id);
+    if (cycle) return cycle;
+  }
+  return null;
+}
+
+/** Structural and semantic validation of a v0.2 definition. Returns human-readable errors. */
 export function factoryDefinitionV2Errors(value: unknown): string[] {
   const errors: string[] = [];
   if (!isRecord(value)) return ["The definition must be an object."];
+  const unknownKeys = Object.keys(value).filter((key) => !ALLOWED_V2_TOP_LEVEL_KEYS.has(key));
+  if (unknownKeys.length > 0) errors.push(`Unsupported top-level properties: ${unknownKeys.join(", ")}.`);
+  if (!isString(value.$schema)) errors.push(`$schema must be "${FACTORY_DEFINITION_V2_SCHEMA_URL}".`);
+  else if (value.$schema !== FACTORY_DEFINITION_V2_SCHEMA_URL) errors.push(`$schema must be "${FACTORY_DEFINITION_V2_SCHEMA_URL}".`);
   if (value.version !== "0.2-draft") errors.push('version must be "0.2-draft".');
   const intent = value.intent;
   if (!isRecord(intent) || !isString(intent.outcome) || !isString(intent.workType)) errors.push("intent needs an outcome and a workType.");
@@ -139,27 +186,52 @@ export function factoryDefinitionV2Errors(value: unknown): string[] {
   list("authority", (item) => isString(item.capability) && isString(item.limit));
   list("verification", (item) => isString(item.check) && isString(item.command) && typeof item.independent === "boolean");
   list("humanControls", (item) => isString(item.decision) && isString(item.when));
-  if (!isStringArray(value.planBoundaries) || value.planBoundaries.length === 0) errors.push("planBoundaries is missing or malformed.");
+  if (!isNonEmptyStringArray(value.planBoundaries)) errors.push("planBoundaries is missing or malformed.");
   if (!isStringArray(value.knownFailureModes)) errors.push("knownFailureModes is missing or malformed.");
-  if (!isStringArray(value.outcomeMetrics) || value.outcomeMetrics.length === 0) errors.push("outcomeMetrics is missing or malformed.");
+  if (!isNonEmptyStringArray(value.outcomeMetrics)) errors.push("outcomeMetrics is missing or malformed.");
   const budgets = value.budgets;
   if (!isRecord(budgets) || !Number.isInteger(budgets.maxAttemptsPerWorkOrder) || (budgets.maxAttemptsPerWorkOrder as number) < 1 || typeof budgets.stopOnAmbiguity !== "boolean") errors.push("budgets needs a positive maxAttemptsPerWorkOrder and stopOnAmbiguity.");
   const provenance = value.provenance;
   if (!isRecord(provenance) || !isString(provenance.generatedBy) || typeof provenance.conceptual !== "boolean") errors.push("provenance is missing or malformed.");
-  const ids = new Set(workOrders.map((item) => (item as { id: string }).id));
-  for (const item of workOrders as Array<{ id: string; dependsOn: string[] }>) {
-    for (const dependency of item.dependsOn ?? []) if (!ids.has(dependency)) errors.push(`${item.id} depends on unknown work order ${dependency}.`);
+  const validOrders = workOrders.filter((item): item is { id: string; dependsOn: string[] } => isRecord(item) && isString(item.id) && isStringArray(item.dependsOn));
+  const ids = new Set<string>();
+  const duplicateOrderIds = new Set<string>();
+  for (const item of validOrders) {
+    if (ids.has(item.id)) duplicateOrderIds.add(item.id);
+    ids.add(item.id);
   }
-  if (new Set((criteria as Array<{ id: string }>).map((item) => item.id)).size !== criteria.length) errors.push("acceptanceCriteria ids must be unique.");
+  if (duplicateOrderIds.size > 0) errors.push(`workOrders ids must be unique (duplicate: ${[...duplicateOrderIds].join(", ")}).`);
+  for (const item of validOrders) {
+    for (const dependency of item.dependsOn) {
+      if (dependency === item.id) errors.push(`${item.id} cannot depend on itself.`);
+      else if (!ids.has(dependency)) errors.push(`${item.id} depends on unknown work order ${dependency}.`);
+    }
+  }
+  const cycleId = hasDependencyCycle(validOrders);
+  if (cycleId) errors.push(`workOrders contain a dependency cycle involving ${cycleId}.`);
+  const validCriteria = criteria.filter((item): item is { id: string } => isRecord(item) && isString(item.id));
+  if (new Set(validCriteria.map((item) => item.id)).size !== validCriteria.length) errors.push("acceptanceCriteria ids must be unique.");
   return errors;
 }
 
 export type ParsedFactoryDefinition =
-  | { ok: true; definition: FactoryDefinitionV2; upgradedFrom?: "0.1-draft" }
+  | { ok: true; definition: FactoryDefinitionV2; originalFormat: "json" | "yaml"; upgradedFrom?: "0.1-draft" }
   | { ok: false; errors: string[] };
 
-/** Parse JSON or YAML text. Accepts v0.2 directly and upgrades v0.1. */
+function detectFormat(text: string): "json" | "yaml" {
+  try {
+    JSON.parse(text);
+    return "json";
+  } catch {
+    return "yaml";
+  }
+}
+
+/** Parse JSON or YAML text. Accepts v0.2 directly and safely validates upgraded v0.1. */
 export function parseFactoryDefinition(text: string): ParsedFactoryDefinition {
+  if (text.length > MAX_IMPORT_BYTES) {
+    return { ok: false, errors: [`Input exceeds the ${MAX_IMPORT_BYTES / 1024} KB safety limit.`] };
+  }
   let raw: unknown;
   try {
     raw = parse(text);
@@ -167,14 +239,57 @@ export function parseFactoryDefinition(text: string): ParsedFactoryDefinition {
     return { ok: false, errors: ["The file is not valid JSON or YAML."] };
   }
   if (!isRecord(raw)) return { ok: false, errors: ["The definition must be an object."] };
+  const originalFormat = detectFormat(text);
   if (raw.version === "0.1-draft") {
     const v1 = raw as unknown as FactoryDefinition;
-    const required = isRecord(v1.intent) && isString(v1.intent.outcome) && isString(v1.intent.workType) && isStringArray(v1.acceptanceCriteria) && isStringArray(v1.authority) && isStringArray(v1.verificationContract) && isStringArray(v1.humanControls) && Array.isArray(v1.candidateWorkOrders) && isStringArray(v1.planBoundaries) && isStringArray(v1.outcomeMetrics);
-    if (!required) return { ok: false, errors: ["This v0.1 definition is missing required fields."] };
-    return { ok: true, definition: upgradeFactoryDefinition(v1), upgradedFrom: "0.1-draft" };
+    const validWorkOrders = Array.isArray(v1.candidateWorkOrders) && v1.candidateWorkOrders.length > 0 && v1.candidateWorkOrders.every((item) => isRecord(item) && isString(item.name) && isString(item.outcome));
+    const required = isRecord(v1.intent) && isString(v1.intent.outcome) && isString(v1.intent.workType) && isNonEmptyStringArray(v1.acceptanceCriteria) && isNonEmptyStringArray(v1.authority) && isNonEmptyStringArray(v1.verificationContract) && isNonEmptyStringArray(v1.humanControls) && validWorkOrders && isNonEmptyStringArray(v1.planBoundaries) && isNonEmptyStringArray(v1.outcomeMetrics);
+    if (!required) return { ok: false, errors: ["This v0.1 definition is missing required non-empty fields or malformed candidateWorkOrders."] };
+    const upgraded = upgradeFactoryDefinition(v1);
+    const upgradedErrors = factoryDefinitionV2Errors(upgraded);
+    if (upgradedErrors.length > 0) return { ok: false, errors: upgradedErrors };
+    return { ok: true, definition: upgraded, originalFormat, upgradedFrom: "0.1-draft" };
   }
   const errors = factoryDefinitionV2Errors(raw);
-  return errors.length ? { ok: false, errors } : { ok: true, definition: raw as FactoryDefinitionV2 };
+  return errors.length ? { ok: false, errors } : { ok: true, definition: raw as FactoryDefinitionV2, originalFormat };
+}
+
+/** Describe exact semantic differences if a v0.2 definition were regenerated from the 5-step form. */
+export function formRepresentationDifferences(definition: FactoryDefinitionV2): string[] {
+  const form = definitionToForm(definition);
+  const regenerated = generateFactoryDefinitionV2(form);
+  const diffs: string[] = [];
+  if (JSON.stringify(definition.workOrders) !== JSON.stringify(regenerated.workOrders)) {
+    diffs.push("Work orders, writable path scopes, per-order authority, or dependencies differ from builder defaults.");
+  }
+  if (JSON.stringify(definition.budgets) !== JSON.stringify(regenerated.budgets)) {
+    diffs.push(`Budgets differ (imported maxAttemptsPerWorkOrder=${definition.budgets.maxAttemptsPerWorkOrder}, stopOnAmbiguity=${String(definition.budgets.stopOnAmbiguity)} vs builder default ${regenerated.budgets.maxAttemptsPerWorkOrder}).`);
+  }
+  if (JSON.stringify(definition.authority) !== JSON.stringify(regenerated.authority)) {
+    diffs.push("Custom authority limits would be overwritten by generic builder defaults.");
+  }
+  if (JSON.stringify(definition.verification) !== JSON.stringify(regenerated.verification)) {
+    diffs.push("Custom verification commands or independence flags would be overwritten.");
+  }
+  if (JSON.stringify(definition.humanControls) !== JSON.stringify(regenerated.humanControls)) {
+    diffs.push("Custom human-control trigger descriptions would be overwritten.");
+  }
+  if (JSON.stringify(definition.acceptanceCriteria) !== JSON.stringify(regenerated.acceptanceCriteria)) {
+    diffs.push("Acceptance criterion IDs or per-criterion verifiers differ from builder defaults.");
+  }
+  if (JSON.stringify(definition.planBoundaries) !== JSON.stringify(regenerated.planBoundaries)) {
+    diffs.push("Custom plan boundaries differ from builder defaults.");
+  }
+  if (JSON.stringify(definition.knownFailureModes) !== JSON.stringify(regenerated.knownFailureModes)) {
+    diffs.push("Custom known failure modes differ from builder defaults.");
+  }
+  if (JSON.stringify(definition.outcomeMetrics) !== JSON.stringify(regenerated.outcomeMetrics)) {
+    diffs.push("Custom outcome metrics differ from builder defaults.");
+  }
+  if (JSON.stringify(definition.provenance) !== JSON.stringify(regenerated.provenance)) {
+    diffs.push("Custom provenance metadata differs from builder defaults.");
+  }
+  return diffs;
 }
 
 /** Convert a definition back into builder form fields so it can be edited. */

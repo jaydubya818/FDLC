@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { factoryDefinitionBridge, factoryDefinitionNextSteps } from "../../data/maturity-actions";
 import { ArtifactExport } from "./artifact-export";
 import { factoryFormErrors, formatFactoryDefinitionJson, formatFactoryDefinitionMarkdown, formatFactoryDefinitionYaml, generateFactoryDefinition, type FactoryForm } from "../../lib/factory-definition";
-import { definitionToForm, exampleFactoryForm, formatFactoryDefinitionV2Json, formatFactoryDefinitionV2Yaml, generateFactoryDefinitionV2, parseFactoryDefinition } from "../../lib/factory-definition-v2";
+import { definitionToForm, exampleFactoryForm, factoryDefinitionV2Errors, formatFactoryDefinitionV2Json, formatFactoryDefinitionV2Yaml, formRepresentationDifferences, generateFactoryDefinitionV2, parseFactoryDefinition, type FactoryDefinitionV2 } from "../../lib/factory-definition-v2";
 
 const workTypes = ["Dependency upgrade", "Vulnerability remediation", "Test repair", "API migration", "Feature implementation", "Documentation update"];
 const authorityOptions = ["Read repositories", "Create branches", "Modify code", "Run tests", "Open pull requests", "Deploy software"];
@@ -32,10 +32,24 @@ const canonicalValue: Record<string, string> = {
 
 const initialForm: FactoryForm = { workType: "", outcome: "", criteria: "", authority: [], verification: [], humanControls: [] };
 
-type DraftState = { step: number; form: FactoryForm; submitted: boolean };
+type ImportedReviewState = {
+  originalText: string;
+  originalFormat: "json" | "yaml";
+  definition: FactoryDefinitionV2;
+  upgradedFrom?: "0.1-draft";
+  lossyDifferences: string[];
+};
+
+type DraftState =
+  | { mode?: "native"; step: number; form: FactoryForm; submitted: boolean; importedReview?: null }
+  | { mode: "imported-review"; step: number; form: FactoryForm; submitted: boolean; importedReview: ImportedReviewState };
+
+function hasMeaningfulFormWork(form: FactoryForm) {
+  return Boolean(form.workType.trim() || form.outcome.trim() || form.criteria.trim() || form.authority.length || form.verification.length || form.humanControls.length);
+}
 
 function toggle(values: string[], value: string) { return values.includes(value) ? values.filter((item) => item !== value) : [...values, value]; }
-function slugify(value: string) { return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+function slugify(value: string) { return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "factory"; }
 
 function focusBuilderSection(section: HTMLElement | null) {
   if (!section) return;
@@ -51,6 +65,11 @@ function readDraft(): DraftState | null {
     if (!parsed.form || !Number.isInteger(parsed.step) ||
       ![parsed.form.workType, parsed.form.outcome, parsed.form.criteria].every((value) => typeof value === "string") ||
       ![parsed.form.authority, parsed.form.verification, parsed.form.humanControls].every((value) => Array.isArray(value) && value.every((item) => typeof item === "string"))) return null;
+    if (parsed.mode === "imported-review") {
+      const review = parsed.importedReview;
+      if (!review || typeof review.originalText !== "string" || (review.originalFormat !== "json" && review.originalFormat !== "yaml") || !Array.isArray(review.lossyDifferences) || factoryDefinitionV2Errors(review.definition).length > 0) return null;
+      return parsed;
+    }
     if (parsed.submitted && factoryFormErrors(parsed.form).length) return null;
     return parsed;
   } catch {
@@ -62,6 +81,8 @@ export function FactoryBuilder() {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FactoryForm>(initialForm);
   const [submitted, setSubmitted] = useState(false);
+  const [importedReview, setImportedReview] = useState<ImportedReviewState | null>(null);
+  const [confirmAction, setConfirmAction] = useState<"example" | "blank" | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [importText, setImportText] = useState("");
@@ -70,14 +91,25 @@ export function FactoryBuilder() {
   const resultRef = useRef<HTMLElement>(null);
   const stepRef = useRef<HTMLElement>(null);
   const errors = useMemo(() => factoryFormErrors(form), [form]);
-  const definition = submitted ? generateFactoryDefinition(form) : null;
-  const slug = slugify(definition?.intent.workType ?? "factory");
+  const definition = !importedReview && submitted ? generateFactoryDefinition(form) : null;
+  const slug = slugify(importedReview?.definition.intent.workType ?? definition?.intent.workType ?? "factory");
   const artifacts = definition ? [
     { id: "markdown", label: "Markdown", filename: `${slug}-factory-definition.md`, mime: "text/markdown", text: formatFactoryDefinitionMarkdown(definition) },
     { id: "json", label: "JSON", filename: `${slug}-factory-definition.json`, mime: "application/json", text: formatFactoryDefinitionJson(definition) },
     { id: "yaml", label: "YAML", filename: `${slug}-factory-definition.yaml`, mime: "text/yaml", text: formatFactoryDefinitionYaml(definition) },
     { id: "json-v02", label: "JSON (v0.2)", filename: `${slug}-factory-definition-0.2.json`, mime: "application/json", text: formatFactoryDefinitionV2Json(generateFactoryDefinitionV2(form)) },
     { id: "yaml-v02", label: "YAML (v0.2)", filename: `${slug}-factory-definition-0.2.yaml`, mime: "text/yaml", text: formatFactoryDefinitionV2Yaml(generateFactoryDefinitionV2(form)) },
+  ] : [];
+  const importedArtifacts = importedReview ? [
+    {
+      id: "original",
+      label: importedReview.upgradedFrom ? `Original v${importedReview.upgradedFrom} (${importedReview.originalFormat.toUpperCase()})` : `Original (${importedReview.originalFormat.toUpperCase()})`,
+      filename: `${slug}-factory-definition-original.${importedReview.originalFormat}`,
+      mime: importedReview.originalFormat === "json" ? "application/json" : "text/yaml",
+      text: importedReview.originalText,
+    },
+    { id: "json-v02", label: "JSON (v0.2)", filename: `${slug}-factory-definition-0.2.json`, mime: "application/json", text: formatFactoryDefinitionV2Json(importedReview.definition) },
+    { id: "yaml-v02", label: "YAML (v0.2)", filename: `${slug}-factory-definition-0.2.yaml`, mime: "text/yaml", text: formatFactoryDefinitionV2Yaml(importedReview.definition) },
   ] : [];
 
   useEffect(() => {
@@ -87,6 +119,9 @@ export function FactoryBuilder() {
       setStep(Math.max(0, Math.min(4, draft.step)));
       setForm({ ...initialForm, ...draft.form });
       setSubmitted(Boolean(draft.submitted));
+      if (draft.mode === "imported-review" && draft.importedReview) {
+        setImportedReview(draft.importedReview);
+      }
     }
     setHydrated(true);
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -95,25 +130,35 @@ export function FactoryBuilder() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify({ step, form, submitted } satisfies DraftState));
+      const payload: DraftState = importedReview
+        ? { mode: "imported-review", step, form, submitted: false, importedReview }
+        : { mode: "native", step, form, submitted, importedReview: null };
+      sessionStorage.setItem(draftKey, JSON.stringify(payload));
     } catch {
       // Storage is optional; keep the current in-memory draft usable.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setStorageFailed(true);
     }
-  }, [form, hydrated, step, submitted]);
+  }, [form, hydrated, importedReview, step, submitted]);
 
   useEffect(() => {
-    if (submitted && focusOnGenerate.current) {
+    if ((submitted || importedReview) && focusOnGenerate.current) {
       focusBuilderSection(resultRef.current);
       focusOnGenerate.current = false;
     }
-  }, [submitted]);
+  }, [importedReview, submitted]);
 
-  function restart() {
+  function restart(force = false) {
+    if (!force && (importedReview || hasMeaningfulFormWork(form))) {
+      setConfirmAction("blank");
+      return;
+    }
+    setConfirmAction(null);
+    setImportedReview(null);
     setStep(0);
     setForm(initialForm);
     setSubmitted(false);
+    setImportMessage("");
     requestAnimationFrame(() => focusBuilderSection(stepRef.current));
     try { sessionStorage.removeItem(draftKey); } catch { setStorageFailed(true); }
   }
@@ -121,16 +166,58 @@ export function FactoryBuilder() {
     const value = canonicalValue[label] ?? label;
     setForm((current) => ({ ...current, [key]: toggle(current[key], value) }));
   }
-  function loadExample() {
+  function loadExample(force = false) {
+    if (!force && hasMeaningfulFormWork(form)) {
+      setConfirmAction("example");
+      return;
+    }
+    setConfirmAction(null);
+    setImportedReview(null);
+    setSubmitted(false);
     setForm(exampleFactoryForm);
     setImportMessage("Loaded the dependency-upgrade example. Edit any step, or continue to see the result.");
     setStep(0);
   }
   function importDefinition() {
-    const result = parseFactoryDefinition(importText);
-    if (!result.ok) { setImportMessage(`Could not import: ${result.errors.join("; ")}`); return; }
+    const rawText = importText;
+    const result = parseFactoryDefinition(rawText);
+    if (!result.ok) {
+      setImportMessage(`Could not import: ${result.errors.join("; ")} Your existing draft was not changed.`);
+      return;
+    }
+    const lossyDifferences = formRepresentationDifferences(result.definition);
+    const hasCustomFormValues =
+      !workTypes.includes(result.definition.intent.workType) ||
+      result.definition.authority.some((item) => !Object.values(canonicalValue).includes(item.capability)) ||
+      result.definition.verification.some((item) => !verificationOptions.some((opt) => (canonicalValue[opt] ?? opt) === item.check)) ||
+      result.definition.humanControls.some((item) => !humanOptions.some((opt) => (canonicalValue[opt] ?? opt) === item.decision));
+    const allDifferences = hasCustomFormValues
+      ? [...lossyDifferences, "Imported custom work type or checklist labels are not representable in the 5-step form."]
+      : lossyDifferences;
+
+    if (allDifferences.length > 0 || result.upgradedFrom) {
+      focusOnGenerate.current = true;
+      setConfirmAction(null);
+      setSubmitted(false);
+      setImportedReview({
+        originalText: rawText,
+        originalFormat: result.originalFormat,
+        definition: result.definition,
+        upgradedFrom: result.upgradedFrom,
+        lossyDifferences: allDifferences,
+      });
+      setImportMessage(
+        result.upgradedFrom
+          ? `Imported from v${result.upgradedFrom}. Review the inferred v0.2 defaults below; your original file is preserved.`
+          : "Imported v0.2 Factory Definition in preserved read-only review mode so custom limits cannot be overwritten.",
+      );
+      return;
+    }
+    setConfirmAction(null);
+    setImportedReview(null);
+    setSubmitted(false);
     setForm(definitionToForm(result.definition));
-    setImportMessage(result.upgradedFrom ? `Imported and upgraded from v${result.upgradedFrom} to v0.2.` : "Imported a v0.2 Factory Definition.");
+    setImportMessage("Imported a v0.2 Factory Definition that matches the 5-step builder.");
     setStep(0);
   }
   function moveToStep(next: number) {
@@ -138,24 +225,73 @@ export function FactoryBuilder() {
     requestAnimationFrame(() => focusBuilderSection(stepRef.current));
   }
 
+  if (importedReview) {
+    const reviewed = importedReview.definition;
+    const canConvertToForm = importedReview.lossyDifferences.length === 0;
+    return <section className="factory-result" id="factory-builder" aria-labelledby="factory-result-title" ref={resultRef} tabIndex={-1}>
+      {storageFailed
+        ? <p role="status">Draft could not be saved in this browser. Download your original or v0.2 copy before leaving.</p>
+        : <p className="builder-storage-note">Saved in this tab only. Download a copy before closing it.</p>}
+      <header>
+        <div>
+          <p className="section-label">Factory Definition / v{reviewed.version} · Preserved import (read-only)</p>
+          <h2 id="factory-result-title">{reviewed.intent.workType}</h2>
+        </div>
+        <div className="builder-header-actions">
+          {canConvertToForm && <button className="button button-dark" onClick={() => { setForm(definitionToForm(reviewed)); setImportedReview(null); setStep(0); }} type="button">Edit in 5-step builder</button>}
+          <button className="button button-light" onClick={() => restart(false)} type="button">Start a blank draft</button>
+        </div>
+      </header>
+      {confirmAction === "blank" && <div className="callout" role="alert"><strong>Discard preserved import and start a blank draft?</strong><p>Download your original copy first if you still need it.</p><div className="builder-actions"><button className="button button-dark" onClick={() => restart(true)} type="button">Confirm blank draft</button><button className="button button-light" onClick={() => setConfirmAction(null)} type="button">Cancel</button></div></div>}
+      {importedReview.lossyDifferences.length > 0 ? (
+        <aside className="callout" role="status">
+          <strong>Custom limits protected — read-only review mode</strong>
+          <p>This 5-step editor cannot faithfully edit your custom limits without replacing them with generic defaults. Your original file and exact v0.2 constraints are preserved below without modification.</p>
+          <ul>{importedReview.lossyDifferences.map((diff, index) => <li key={`${diff}-${index}`}>{diff}</li>)}</ul>
+        </aside>
+      ) : importedReview.upgradedFrom ? (
+        <aside className="callout" role="status">
+          <strong>Upgraded preview from v{importedReview.upgradedFrom} to v0.2-draft</strong>
+          <p>Review the inferred scopes, budgets, and commands below. Your original v{importedReview.upgradedFrom} file remains available to download unchanged, or you can open the upgraded copy in the 5-step builder.</p>
+        </aside>
+      ) : null}
+      <ArtifactExport artifacts={importedArtifacts} copyLabel="Copy preserved artifact" downloadLabel="Download preserved artifact" />
+      <div className="factory-result-grid">
+        <article className="factory-goal"><span>Intent</span><p>{reviewed.intent.outcome}</p></article>
+        <article><span>Acceptance criteria</span><ul>{reviewed.acceptanceCriteria.map((item) => <li key={item.id}><strong>{item.id}:</strong> {item.text} <small>(verifier: {item.verifier})</small></li>)}</ul></article>
+        <article><span>Plan boundaries</span><ul>{reviewed.planBoundaries.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></article>
+        <article><span>Work orders &amp; scopes</span><ol>{reviewed.workOrders.map((item) => <li key={item.id}><strong>{item.id} · {item.name}</strong><small>{item.outcome} · Scope: {item.scope.length ? item.scope.join(", ") : "read-only (no write paths)"} · Authority: {item.authority.join(", ")}</small></li>)}</ol></article>
+        <article><span>Delegated authority &amp; limits</span><ul>{reviewed.authority.map((item, index) => <li key={`${item.capability}-${index}`}><strong>{item.capability}:</strong> {item.limit}</li>)}</ul></article>
+        <article><span>Independent verification</span><ul>{reviewed.verification.map((item, index) => <li key={`${item.check}-${index}`}><strong>{item.check}:</strong> <code>{item.command}</code> ({item.independent ? "independent" : "not independent"})</li>)}</ul></article>
+        <article><span>Human controls</span><ul>{reviewed.humanControls.map((item, index) => <li key={`${item.decision}-${index}`}><strong>{item.decision}:</strong> {item.when}</li>)}</ul></article>
+        <article><span>Budgets &amp; stop conditions</span><ul><li>Max attempts per Work Order: <strong>{reviewed.budgets.maxAttemptsPerWorkOrder}</strong></li><li>Stop on ambiguity: <strong>{reviewed.budgets.stopOnAmbiguity ? "Yes" : "No"}</strong></li></ul></article>
+        <article><span>Outcome metrics</span><ul>{reviewed.outcomeMetrics.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></article>
+      </div>
+      <aside className="callout"><strong>Definition ≠ qualified runtime</strong><p>This document is a reviewable conceptual contract. Commands are stored as text and are never executed here. {factoryDefinitionBridge.definition} {factoryDefinitionBridge.version} {factoryDefinitionBridge.boundary}</p></aside>
+    </section>;
+  }
+
   if (definition) {
     return <section className="factory-result" id="factory-builder" aria-labelledby="factory-result-title" ref={resultRef} tabIndex={-1}>
-      {storageFailed && <p role="status">Draft could not be saved in this browser. Copy or download your result before leaving.</p>}
-      <header><div><p className="section-label">Factory Definition / v{definition.version}</p><h2 id="factory-result-title">{definition.intent.workType}</h2></div><button className="button button-light" onClick={restart} type="button">Start over</button></header>
-      <p className="factory-result-success" role="status">Your conceptual Factory Definition is ready. Save the Markdown version for review, or choose another export format.</p>
+      {storageFailed
+        ? <p role="status">Draft could not be saved in this browser. Copy or download your result before leaving.</p>
+        : <p className="builder-storage-note">Saved in this tab only. Download a copy before closing it.</p>}
+      <header><div><p className="section-label">Factory Definition / v0.2-draft (and legacy v{definition.version})</p><h2 id="factory-result-title">{definition.intent.workType}</h2></div><button className="button button-light" onClick={() => restart(false)} type="button">Start over</button></header>
+      {confirmAction === "blank" && <div className="callout" role="alert"><strong>Clear this definition and start over?</strong><p>Copy or download your artifact first if you want to keep it.</p><div className="builder-actions"><button className="button button-dark" onClick={() => restart(true)} type="button">Confirm start over</button><button className="button button-light" onClick={() => setConfirmAction(null)} type="button">Cancel</button></div></div>}
+      <p className="factory-result-success" role="status">Your conceptual Factory Definition is ready. Save the Markdown version for review, or choose JSON (v0.2) / YAML (v0.2).</p>
       <ArtifactExport artifacts={artifacts} copyLabel="Copy Factory Definition" downloadLabel="Download Factory Definition" />
       <div className="factory-result-grid">
         <article className="factory-goal"><span>Intent</span><p>{definition.intent.outcome}</p></article>
-        <article><span>Acceptance criteria</span><ul>{definition.acceptanceCriteria.map((item) => <li key={item}>{item}</li>)}</ul></article>
-        <article><span>Plan boundaries</span><ul>{definition.planBoundaries.map((item) => <li key={item}>{item}</li>)}</ul></article>
+        <article><span>Acceptance criteria</span><ul>{definition.acceptanceCriteria.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></article>
+        <article><span>Plan boundaries</span><ul>{definition.planBoundaries.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></article>
         <article><span>Candidate Work Orders</span><ol>{definition.candidateWorkOrders.map((item) => <li key={item.name}><strong>{item.name}</strong><small>{item.outcome}</small></li>)}</ol></article>
-        <article><span>Required capabilities</span><ul>{definition.requiredCapabilities.map((item) => <li key={item}>{item}</li>)}</ul></article>
-        <article><span>Delegated authority</span><ul>{definition.authority.map((item) => <li key={item}>{item}</li>)}</ul></article>
-        <article><span>Verification contract</span><ul>{definition.verificationContract.map((item) => <li key={item}>{item}</li>)}</ul></article>
-        <article><span>Human controls</span><ul>{definition.humanControls.map((item) => <li key={item}>{item}</li>)}</ul></article>
-        <article><span>Outcome metrics</span><ul>{definition.outcomeMetrics.map((item) => <li key={item}>{item}</li>)}</ul></article>
+        <article><span>Required capabilities</span><ul>{definition.requiredCapabilities.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></article>
+        <article><span>Delegated authority</span><ul>{definition.authority.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></article>
+        <article><span>Verification contract</span><ul>{definition.verificationContract.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></article>
+        <article><span>Human controls</span><ul>{definition.humanControls.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></article>
+        <article><span>Outcome metrics</span><ul>{definition.outcomeMetrics.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></article>
       </div>
-      <aside className="callout"><strong>What to do with it</strong><p>Keep it with the work as the reviewable design, then exercise the same contracts in the Reference Lab. Markdown is for people; JSON (v0.2) and YAML (v0.2) follow the <a href="/schemas/factory-definition-0.2.json">published v0.2 schema</a>. It is not an executable manifest for any particular runtime or a formal FDLC Specification document. {factoryDefinitionBridge.definition} {factoryDefinitionBridge.version} {factoryDefinitionBridge.boundary}</p></aside>
+      <aside className="callout"><strong>What to do with it</strong><p>Keep it with the work as the reviewable design, then exercise the same contracts in the Reference Lab. The Lab runs its own sample fixture; compare its rules with yours. Markdown is for people; JSON (v0.2) and YAML (v0.2) follow the <a href="/schemas/factory-definition-0.2.json">published v0.2 schema</a>. It is not an executable manifest for any particular runtime or a formal FDLC Specification document. {factoryDefinitionBridge.definition} {factoryDefinitionBridge.version} {factoryDefinitionBridge.boundary}</p></aside>
       <nav className="factory-result-actions" aria-label="Continue from Factory Definition">
         {factoryDefinitionNextSteps.map(([href, label], index) => href.startsWith("/guide")
           ? <a className={index === 0 ? "button button-dark" : "text-action"} href={href} key={href}>{label}</a>
@@ -182,15 +318,18 @@ export function FactoryBuilder() {
   ][step];
   const stepValid = stepErrors.length === 0;
   return <section aria-label={`Factory Definition builder, step ${step + 1} of 5`} className="factory-builder" id="factory-builder" ref={stepRef} tabIndex={-1}>
-    {storageFailed && <p role="status">Draft could not be saved in this browser. Keep this page open until you export your result.</p>}
+    {storageFailed
+      ? <p role="status">Draft could not be saved in this browser. Keep this page open until you export your result.</p>
+      : <p className="builder-storage-note">Saved in this tab. Download a copy before closing it.</p>}
     <div className="builder-progress"><span>Step {step + 1} of 5</span><div aria-hidden="true"><i style={{ width: `${((step + 1) / 5) * 100}%` }} /></div></div>
     <div className="builder-import">
-      <button className="button button-light" onClick={loadExample} type="button">Load an example</button>
+      <button className="button button-light" onClick={() => loadExample(false)} type="button">Load an example</button>
       <details><summary>Import a Factory Definition (JSON or YAML, v0.1 or v0.2)</summary>
         <label htmlFor="import-definition">Paste a definition</label>
         <textarea id="import-definition" rows={6} value={importText} onChange={(event) => setImportText(event.target.value)} />
         <button className="button button-light" disabled={!importText.trim()} onClick={importDefinition} type="button">Import</button>
       </details>
+      {confirmAction === "example" && <div className="callout" role="alert"><strong>Replace your current draft with the dependency-upgrade example?</strong><p>Your current answers in this tab will be replaced.</p><div className="builder-actions"><button className="button button-dark" onClick={() => loadExample(true)} type="button">Confirm replace</button><button className="button button-light" onClick={() => setConfirmAction(null)} type="button">Cancel</button></div></div>}
       {importMessage && <p role="status">{importMessage}</p>}
     </div>
     {panels[step]}

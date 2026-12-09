@@ -103,6 +103,11 @@ export default function FrameworkPage() {
 
       <section className="section-block model-distinction" id="models">
         <SectionHeader eyebrow="Four views of the system" title="One architecture. Distinct views." description="Each view answers a different question. The nine-stage governing lifecycle is canonical; the other views relate to it as shown below." />
+        <aside className="callout" aria-label="One-minute summary of factory roles and release boundaries">
+          <strong>In 60 seconds: five roles and why passing checks cannot authorize release</strong>
+          <p>An <strong>agent</strong> proposes a change, a <strong>harness</strong> bounds its workspace and retries, <strong>tools</strong> expose scoped actions, an <strong>independent verifier</strong> checks the exact candidate digest, and a <strong>human approver</strong> decides whether to release. <strong>Execution complete ≠ Verified ≠ Approved ≠ Released ≠ Outcome proven</strong> — if code changes from candidate A to B after tests pass, A&apos;s evidence stays with A and B must be re-verified.</p>
+          <p><Link href="/in-5-minutes">Follow one change in 5 minutes →</Link> · <Link href="/simulator">Test a blocked release in the browser →</Link></p>
+        </aside>
         <div className="system-models">
           <article><span>01 / Factory lifecycle</span><h3>How the factory evolves.</h3><p>Discover, design, assemble, validate, deploy, operate, and improve.</p><a href="#lifecycle">View outer lifecycle ↓</a></article>
           <article><span>02 / Governing lifecycle</span><h3>How work moves inside it.</h3><p>Nine stages from Intent to Learning: the canonical sequence for every unit of work.</p><a href="#runtime">View the nine stages ↓</a></article>
