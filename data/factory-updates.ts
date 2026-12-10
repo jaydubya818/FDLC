@@ -30,9 +30,42 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-09";
+export const factoryUpdatesReviewed = "2026-12-10";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "openhands-stop-project-work-on-shutdown",
+    date: "2026-12-10",
+    title: "OpenHands stops background project work during server shutdown",
+    source: "OpenHands",
+    url: "https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.68.0",
+    summary: "OpenHands SDK 1.68.0 includes a fix for background Projects work that continued during agent-server shutdown. The same release closes provider response streams when an attempt ends.",
+    whyItMatters: "Runtime: stop a worker during a synthetic job. Check whether any work or provider connection survives after the server reports that it has stopped.",
+    touches: "Runtime",
+    tags: ["worker shutdown", "resource cleanup"],
+  },
+  {
+    id: "vercel-ci-required-deployment-check",
+    date: "2026-12-09",
+    title: "Vercel lets teams require CI tasks before automatic production promotion",
+    source: "Vercel",
+    url: "https://vercel.com/changelog/add-vercel-ci-as-a-deployment-check",
+    summary: "Teams can select Vercel CI tasks as required deployment checks. An end-to-end test can exercise the ready candidate while the production domain continues serving the previous version.",
+    whyItMatters: "Release: make a required test fail on a staged candidate. Record the revision at the public URL before and after the failure to verify that the gate holds.",
+    touches: "Release",
+    tags: ["deployment checks", "production promotion"],
+  },
+  {
+    id: "ci-repair-check-original-error-after-merge",
+    date: "2026-12-09",
+    title: "A production CI study tracks whether the original test error returns after repair",
+    source: "Moshe Atlow and colleagues",
+    url: "https://arxiv.org/abs/2612.14604v1",
+    summary: "In one production pipeline, the authors followed 220 distinct failures addressed by merged repairs. Their rule confirmed 154 fixes from subsequent runs. The original error returned for 18, and 48 still needed more observations.",
+    whyItMatters: "Verification: keep the test identity and original error with the repair. Specify how many later observations justify closing an intermittent failure and who reopens it if it recurs.",
+    touches: "Verification",
+    tags: ["intermittent failures", "post-merge verification"],
+  },
   {
     id: "codex-scripted-cloud-thread-resume",
     date: "2026-12-09",
