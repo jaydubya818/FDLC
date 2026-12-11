@@ -30,9 +30,42 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-10";
+export const factoryUpdatesReviewed = "2026-12-11";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "codex-managed-gateway-opentelemetry",
+    date: "2026-12-11",
+    title: "Codex can export telemetry through a managed gateway",
+    source: "OpenAI",
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.177.0",
+    summary: "Codex 0.177.0 adds a route for OpenTelemetry signals through the organization’s managed gateway using its existing credentials.",
+    whyItMatters: "Observability: run a synthetic work order and follow its trace through the gateway to the collector. Check which team can read it and whether its attributes contain anything the work order marked private.",
+    touches: "Observability",
+    tags: ["OpenTelemetry", "managed gateways"],
+  },
+  {
+    id: "warp-open-factory-spec-publication",
+    date: "2026-12-10",
+    title: "Warp publishes the Open Factory Spec under the MIT license",
+    source: "Warp",
+    url: "https://www.warp.dev/blog/introducing-the-open-factory-spec-an-open-specification-for-software-factories",
+    summary: "Warp published the format behind Warp Factories. A factory.yaml file and its supporting files describe the factory’s structure and behavior in version control.",
+    whyItMatters: "Planning: map one existing factory line into the format. Have a reviewer locate its writable scope, verification step and release owner, then record any constraints the runtime must enforce separately.",
+    touches: "Planning",
+    tags: ["factory definitions", "specifications", "version control"],
+  },
+  {
+    id: "specmut-test-coverage-of-requirement-clauses",
+    date: "2026-12-10",
+    title: "SpecMut checks which written requirements a test suite can distinguish",
+    source: "Jinhan Kim and Paolo Tonella",
+    url: "https://arxiv.org/abs/2612.16085v1",
+    summary: "The authors change individual clauses in a natural-language specification, regenerate the implementation and run the same tests. They map failures back to the altered clauses to identify requirements with evidence of test coverage.",
+    whyItMatters: "Verification: change one boundary in a synthetic requirement, such as whether an empty input is valid. Check that the generated behavior actually changes before treating a passing suite as evidence of a missing test.",
+    touches: "Verification",
+    tags: ["mutation testing", "requirements", "test coverage"],
+  },
   {
     id: "openhands-stop-project-work-on-shutdown",
     date: "2026-12-10",
