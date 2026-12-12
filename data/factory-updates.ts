@@ -30,9 +30,31 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-11";
+export const factoryUpdatesReviewed = "2026-12-12";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "talon-assistant-local-subagent-discovery",
+    date: "2026-12-12",
+    title: "Talon confines local subagent discovery to each assistant’s directory",
+    source: "LangChain",
+    url: "https://github.com/langchain-ai/deepagents/releases/tag/deepagents-talon%3D%3D0.1.3",
+    summary: "Talon 0.1.3 loads local subagents from the assistant’s own agents directory. The release removes shared parent-directory discovery and the import-fleet command.",
+    whyItMatters: "Agents: give two test assistants one shared worker definition and one local definition each. After upgrading, list which workers each assistant can invoke and compare the result with the work order.",
+    touches: "Agents",
+    tags: ["subagent discovery", "configuration scope"],
+  },
+  {
+    id: "copilot-acp-active-turn-follow-up",
+    date: "2026-12-11",
+    title: "Copilot CLI accepts follow-ups during an active ACP turn",
+    source: "GitHub",
+    url: "https://github.com/github/copilot-cli/releases/tag/v1.0.125",
+    summary: "In Copilot CLI 1.0.125, an Agent Client Protocol client can send another message while the current turn continues. Sending the message no longer requires cancelling or restarting the turn.",
+    whyItMatters: "Human control: narrow a running synthetic work order from two files to one. Record when the worker receives the correction and check its subsequent writes against the revised scope.",
+    touches: "Human control",
+    tags: ["agent client protocol", "operator steering"],
+  },
   {
     id: "codex-managed-gateway-opentelemetry",
     date: "2026-12-11",
@@ -43,6 +65,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Observability: run a synthetic work order and follow its trace through the gateway to the collector. Check which team can read it and whether its attributes contain anything the work order marked private.",
     touches: "Observability",
     tags: ["OpenTelemetry", "managed gateways"],
+  },
+  {
+    id: "vercel-github-sha256-repository-deployment",
+    date: "2026-12-10",
+    title: "Vercel supports deployments from GitHub repositories using SHA-256",
+    source: "Vercel",
+    url: "https://vercel.com/changelog/github-sha-256-repositories-are-now-supported-on-vercel",
+    summary: "Vercel says its GitHub integration now accepts repositories that use Git’s SHA-256 object format without additional deployment configuration.",
+    whyItMatters: "Evidence: deploy a fixture from a SHA-256 repository and compare its complete commit ID with the ID in the build record and release receipt. This catches tools that truncate the value to 40 characters.",
+    touches: "Evidence",
+    tags: ["source provenance", "git object format", "release evidence"],
   },
   {
     id: "warp-open-factory-spec-publication",
