@@ -1,0 +1,8 @@
+# Factory Updates review for December 13, 2026
+
+Production and main matched at 6627b1d9, with 107 entries last reviewed December 12. The desktop publisher covered December 5–13. The collector read 33 of 35 watchlist sources and returned 54 dated candidates. Redirects limited the GitHub changelog and legacy Cursor CLI index. GitHub’s release API independently supplied publication times for both selections. Warp Learn and the previously recorded Lee-Chan perspective supplied background. [Warp Learn](https://www.warp.dev/learn) · [Lee-Chan post](https://x.com/jleechan2015/status/2119218626293358612)
+
+- LangChain released Deep Agents Code 0.2.24 on December 13. The implementation describes the named-server boundary, the read-only check and how tool-name patterns can change their matches across server updates. The new FDLC exercise tests those boundaries with two servers. [Release](https://github.com/langchain-ai/deepagents/releases/tag/deepagents-code%3D%3D0.2.24) · [Implementation](https://github.com/langchain-ai/deepagents/pull/8317)
+- OpenHands released SDK 1.69.0 on December 12 after the previous review. Its maintainers documented why revoking a sandbox key could discard final run records. The exercise checks what the receiver actually retained. The earlier shutdown item addressed resource cleanup. [Release](https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.69.0) · [Maintainers’ account](https://github.com/OpenHands/software-agent-sdk/pull/7450)
+
+The review omitted model catalog changes, user-interface fixes and repeat coverage of ongoing work. The scheduled GitHub run checked credential renewal and skipped research while cloud publication was disabled. [Scheduled run](https://github.com/jaydubya818/FDLC/actions/runs/49119693442)

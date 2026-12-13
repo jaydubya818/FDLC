@@ -30,9 +30,31 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-12";
+export const factoryUpdatesReviewed = "2026-12-13";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "deepagents-code-server-scoped-tool-selectors",
+    date: "2026-12-13",
+    title: "Deep Agents Code scopes interpreter tool selection to a named MCP server",
+    source: "LangChain",
+    url: "https://github.com/langchain-ai/deepagents/releases/tag/deepagents-code%3D%3D0.2.24",
+    summary: "Version 0.2.24 lets teams select read-only tools for programmatic calls by server and tool-name pattern. The interpreter applies its existing read-only check. Tools requiring approval still need an explicitly registered name.",
+    whyItMatters: "Policy: give two test servers a tool with the same name and allow it on just one. After a server update, inspect the matched tools for newly added names before approving the configuration.",
+    touches: "Policy",
+    tags: ["MCP", "tool permissions", "programmatic tool calling"],
+  },
+  {
+    id: "openhands-flush-evidence-before-sandbox-key-revocation",
+    date: "2026-12-12",
+    title: "OpenHands sends final run records before revoking the sandbox key",
+    source: "OpenHands",
+    url: "https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.69.0",
+    summary: "OpenHands SDK 1.69.0 adds a way to upload the last journal records and deliver queued webhook events while the sandbox credential still works. Maintainers traced missing end-of-run records to uploads rejected after revocation.",
+    whyItMatters: "Evidence: pause a synthetic run with an event still queued. Check the receiving service for the final journal record and event, then confirm the sandbox credential has expired or been revoked.",
+    touches: "Evidence",
+    tags: ["run evidence", "webhooks", "sandbox lifecycle"],
+  },
   {
     id: "talon-assistant-local-subagent-discovery",
     date: "2026-12-12",
