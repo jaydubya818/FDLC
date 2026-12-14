@@ -100,6 +100,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["Java", "Evaluation"],
   },
   {
+    id: "crowdre-requirements-classification-explanations",
+    date: "2026-12-11",
+    title: "A requirements study scores routing decisions and explanations separately",
+    source: "Uttam Kumar, Vimaleswar A and Arpit Sharma",
+    url: "https://arxiv.org/abs/2612.18255v1",
+    summary: "The researchers asked four models to classify stakeholder requirements. As the categories became more fine-grained, scores for the written explanations fell less than scores for choosing the right category.",
+    whyItMatters: "Intent: Try routing a sample of previously triaged requests to their owning teams. Score the assigned team against the historical decision, then have a reviewer assess whether the explanation cites the deciding detail.",
+    touches: "Intent",
+    tags: ["Requirements", "Evaluation"],
+  },
+  {
     id: "vercel-github-sha256-repository-deployment",
     date: "2026-12-10",
     title: "Vercel supports deployments from GitHub repositories using SHA-256",
