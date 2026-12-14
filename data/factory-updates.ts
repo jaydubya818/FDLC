@@ -89,6 +89,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["OpenTelemetry", "managed gateways"],
   },
   {
+    id: "reachabilitybench-java-call-traces",
+    date: "2026-12-11",
+    title: "ReachabilityBench checks whether a model can show how a method gets called",
+    source: "Nolan Bizon, Romain Robbes and Thomas Degueule",
+    url: "https://arxiv.org/abs/2612.18450v1",
+    summary: "In a benchmark built from generated Java programs, models more often answered correctly whether one method could call another than supplied a valid sequence of calls. Conditional branches and longer paths made the task harder.",
+    whyItMatters: "Verification: For a change-impact check, ask the agent for a call path through a small test program. Check each step against the program and score the path separately from the yes-or-no answer.",
+    touches: "Verification",
+    tags: ["Java", "Evaluation"],
+  },
+  {
     id: "vercel-github-sha256-repository-deployment",
     date: "2026-12-10",
     title: "Vercel supports deployments from GitHub repositories using SHA-256",
