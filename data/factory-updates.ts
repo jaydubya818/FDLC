@@ -133,6 +133,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["Requirements", "Evaluation"],
   },
   {
+    id: "vercel-connect-edited-request-approval",
+    date: "2026-12-11",
+    title: "Vercel Connect sends edited connector requests back for approval",
+    source: "Vercel",
+    url: "https://vercel.com/changelog/request-vercel-connect-connectors-for-approval",
+    summary: "On Pro and Enterprise plans, a teammate can request a connector and specify its scopes and intended use. A reviewer with the required permissions can approve it. Editing an approved request sends it back for review.",
+    whyItMatters: "Approval: try changing an approved staging connector request to include production. Check that the earlier decision cannot grant the added access and that the reviewer sees the new environment.",
+    touches: "Approval",
+    tags: ["connectors", "approval scope"],
+  },
+  {
     id: "vercel-github-sha256-repository-deployment",
     date: "2026-12-10",
     title: "Vercel supports deployments from GitHub repositories using SHA-256",
