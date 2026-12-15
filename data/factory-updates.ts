@@ -30,9 +30,31 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-14";
+export const factoryUpdatesReviewed = "2026-12-15";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "claude-code-eval-builder-review-rules",
+    date: "2026-12-14",
+    title: "Claude Code can test review instructions on past pull requests",
+    source: "Anthropic",
+    url: "https://github.com/anthropics/claude-code/releases/tag/v2.1.347",
+    summary: "Claude Code 2.1.347 adds /eval-builder in beta for paid Claude plans. Teams can run /code-review on past pull requests to see how a proposed change to REVIEW.md affects the findings.",
+    whyItMatters: "Evals: replay both versions of the review instructions on the same closed pull requests. Record which known defects each version catches and which clean changes it flags.",
+    touches: "Evals",
+    tags: ["code review", "historical replay"],
+  },
+  {
+    id: "long-horizon-swe-retained-behavior",
+    date: "2026-12-14",
+    title: "A study follows coding agents into their next change",
+    source: "Yanlin Li and colleagues",
+    url: "https://arxiv.org/abs/2612.21569v1",
+    summary: "The researchers compared agents working from a supplied codebase with agents continuing from their own earlier changes. In their experiments, agents succeeded less often on their own prior work, even with access to the earlier conversation.",
+    whyItMatters: "Verification: give an agent two successive changes to the same project. Start the second from its first patch and rerun the acceptance checks for every first-change requirement that still applies.",
+    touches: "Verification",
+    tags: ["regression testing", "multi-step evaluation"],
+  },
   {
     id: "deepagents-code-server-scoped-tool-selectors",
     date: "2026-12-13",
@@ -109,6 +131,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Intent: Try routing a sample of previously triaged requests to their owning teams. Score the assigned team against the historical decision, then have a reviewer assess whether the explanation cites the deciding detail.",
     touches: "Intent",
     tags: ["Requirements", "Evaluation"],
+  },
+  {
+    id: "vercel-connect-edited-request-approval",
+    date: "2026-12-11",
+    title: "Vercel Connect sends edited connector requests back for approval",
+    source: "Vercel",
+    url: "https://vercel.com/changelog/request-vercel-connect-connectors-for-approval",
+    summary: "On Pro and Enterprise plans, a teammate can request a connector and specify its scopes and intended use. A reviewer with the required permissions can approve it. Editing an approved request sends it back for review.",
+    whyItMatters: "Approval: try changing an approved staging connector request to include production. Check that the earlier decision cannot grant the added access and that the reviewer sees the new environment.",
+    touches: "Approval",
+    tags: ["connectors", "approval scope"],
   },
   {
     id: "vercel-github-sha256-repository-deployment",
