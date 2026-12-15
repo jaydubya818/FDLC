@@ -34,6 +34,17 @@ export const factoryUpdatesReviewed = "2026-12-14";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
   {
+    id: "claude-code-eval-builder-review-rules",
+    date: "2026-12-14",
+    title: "Claude Code can test review instructions on past pull requests",
+    source: "Anthropic",
+    url: "https://github.com/anthropics/claude-code/releases/tag/v2.1.347",
+    summary: "Claude Code 2.1.347 adds /eval-builder in beta for paid Claude plans. Teams can run /code-review on past pull requests to see how a proposed change to REVIEW.md affects the findings.",
+    whyItMatters: "Evals: replay both versions of the review instructions on the same closed pull requests. Record which known defects each version catches and which clean changes it flags.",
+    touches: "Evals",
+    tags: ["code review", "historical replay"],
+  },
+  {
     id: "deepagents-code-server-scoped-tool-selectors",
     date: "2026-12-13",
     title: "Deep Agents Code scopes interpreter tool selection to a named MCP server",
