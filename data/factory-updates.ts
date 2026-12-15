@@ -45,6 +45,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["code review", "historical replay"],
   },
   {
+    id: "long-horizon-swe-retained-behavior",
+    date: "2026-12-14",
+    title: "A study follows coding agents into their next change",
+    source: "Yanlin Li and colleagues",
+    url: "https://arxiv.org/abs/2612.21569v1",
+    summary: "The researchers compared agents working from a supplied codebase with agents continuing from their own earlier changes. In their experiments, agents succeeded less often on their own prior work, even with access to the earlier conversation.",
+    whyItMatters: "Verification: give an agent two successive changes to the same project. Start the second from its first patch and rerun the acceptance checks for every first-change requirement that still applies.",
+    touches: "Verification",
+    tags: ["regression testing", "multi-step evaluation"],
+  },
+  {
     id: "deepagents-code-server-scoped-tool-selectors",
     date: "2026-12-13",
     title: "Deep Agents Code scopes interpreter tool selection to a named MCP server",
