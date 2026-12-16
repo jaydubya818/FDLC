@@ -34,6 +34,17 @@ export const factoryUpdatesReviewed = "2026-12-15";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
   {
+    id: "warp-versioned-factory-components",
+    date: "2026-12-16",
+    title: "Warp adds versioned dependencies for factory blueprints and workers",
+    source: "Warp",
+    url: "https://www.warp.dev/blog/package-management-for-factory-components",
+    summary: "A factory can now reference a shared blueprint or worker by version. Teams can pin a release, follow a major version, or track the latest changes while overriding supported settings.",
+    whyItMatters: "Release: Record the component version used for a run. Before updating a shared reviewer, replay a previously accepted change with both versions and check that the team’s approval rule still holds.",
+    touches: "Release",
+    tags: ["factory components", "dependency management"],
+  },
+  {
     id: "claude-code-eval-builder-review-rules",
     date: "2026-12-14",
     title: "Claude Code can test review instructions on past pull requests",
