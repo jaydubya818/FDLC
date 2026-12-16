@@ -56,6 +56,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["remote sessions", "approval policy"],
   },
   {
+    id: "codex-exec-json-tool-and-subagent-events",
+    date: "2026-12-15",
+    title: "Codex includes more tool and subagent activity in JSON run records",
+    source: "OpenAI",
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.178.0",
+    summary: "Codex 0.178.0 adds previously missing tool calls, hook prompts and subagent activity to the JSON output of codex exec. The output also distinguishes warnings from errors.",
+    whyItMatters: "Observability: Run a small fixture with a known tool call and a delegated task. Compare the events your collector stores against those expected actions, and check that a warning stays distinguishable from a failed run.",
+    touches: "Observability",
+    tags: ["event collection", "run evidence"],
+  },
+  {
     id: "claude-code-eval-builder-review-rules",
     date: "2026-12-14",
     title: "Claude Code can test review instructions on past pull requests",
