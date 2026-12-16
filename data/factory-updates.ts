@@ -30,9 +30,42 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-15";
+export const factoryUpdatesReviewed = "2026-12-16";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "warp-versioned-factory-components",
+    date: "2026-12-16",
+    title: "Warp adds versioned dependencies for factory blueprints and workers",
+    source: "Warp",
+    url: "https://www.warp.dev/blog/package-management-for-factory-components",
+    summary: "A factory can now reference a shared blueprint or worker by version. Teams can pin a release, follow a major version, or track the latest changes while overriding supported settings.",
+    whyItMatters: "Release: Record the component version used for a run. Before updating a shared reviewer, replay a previously accepted change with both versions and check that the team’s approval rule still holds.",
+    touches: "Release",
+    tags: ["factory components", "dependency management"],
+  },
+  {
+    id: "copilot-cli-remote-host-policy",
+    date: "2026-12-16",
+    title: "Copilot CLI uses the host’s approval rules in remote sessions",
+    source: "GitHub",
+    url: "https://github.com/github/copilot-cli/releases/tag/v1.0.128",
+    summary: "In Copilot CLI 1.0.128, the host supplies the approval and plugin policies for remote sessions. A developer’s local settings can therefore differ from the rules that govern a remote run.",
+    whyItMatters: "Policy: Connect a test client that allows a sample plugin to a host that disables it. Verify the remote session keeps the plugin unavailable and follows the host’s approval rule for a harmless command.",
+    touches: "Policy",
+    tags: ["remote sessions", "approval policy"],
+  },
+  {
+    id: "codex-exec-json-tool-and-subagent-events",
+    date: "2026-12-15",
+    title: "Codex includes more tool and subagent activity in JSON run records",
+    source: "OpenAI",
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.178.0",
+    summary: "Codex 0.178.0 adds previously missing tool calls, hook prompts and subagent activity to the JSON output of codex exec. The output also distinguishes warnings from errors.",
+    whyItMatters: "Observability: Run a small fixture with a known tool call and a delegated task. Compare the events your collector stores against those expected actions, and check that a warning stays distinguishable from a failed run.",
+    touches: "Observability",
+    tags: ["event collection", "run evidence"],
+  },
   {
     id: "claude-code-eval-builder-review-rules",
     date: "2026-12-14",
