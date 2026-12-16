@@ -45,6 +45,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["factory components", "dependency management"],
   },
   {
+    id: "copilot-cli-remote-host-policy",
+    date: "2026-12-16",
+    title: "Copilot CLI uses the host’s approval rules in remote sessions",
+    source: "GitHub",
+    url: "https://github.com/github/copilot-cli/releases/tag/v1.0.128",
+    summary: "In Copilot CLI 1.0.128, the host supplies the approval and plugin policies for remote sessions. A developer’s local settings can therefore differ from the rules that govern a remote run.",
+    whyItMatters: "Policy: Connect a test client that allows a sample plugin to a host that disables it. Verify the remote session keeps the plugin unavailable and follows the host’s approval rule for a harmless command.",
+    touches: "Policy",
+    tags: ["remote sessions", "approval policy"],
+  },
+  {
     id: "claude-code-eval-builder-review-rules",
     date: "2026-12-14",
     title: "Claude Code can test review instructions on past pull requests",
