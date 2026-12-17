@@ -30,9 +30,20 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-16";
+export const factoryUpdatesReviewed = "2026-12-17";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "openhands-resume-after-tool-removal",
+    date: "2026-12-17",
+    title: "OpenHands can resume a saved conversation after a tool is removed",
+    source: "OpenHands",
+    url: "https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.73.0",
+    summary: "OpenHands SDK 1.73.0 can load a saved system prompt even when a custom tool it references is no longer available. It warns about the missing tool and keeps the original prompt and event history intact.",
+    whyItMatters: "Runtime: Save a conversation with a test tool installed, then restart without it. Verify that the next message succeeds, the original prompt appears once and the agent can only choose tools available after the restart.",
+    touches: "Runtime",
+    tags: ["session recovery", "tool availability"],
+  },
   {
     id: "warp-versioned-factory-components",
     date: "2026-12-16",
@@ -54,6 +65,28 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Policy: Connect a test client that allows a sample plugin to a host that disables it. Verify the remote session keeps the plugin unavailable and follows the host’s approval rule for a harmless command.",
     touches: "Policy",
     tags: ["remote sessions", "approval policy"],
+  },
+  {
+    id: "skill-libraries-routing-adherence-scope",
+    date: "2026-12-16",
+    title: "A study separates finding a skill, following it and checking the result",
+    source: "Kishanthan Thangarajah, Boyuan Chen and Ahmed E. Hassan",
+    url: "https://arxiv.org/abs/2612.26833v1",
+    summary: "Researchers tested coding skill libraries in 54 settings. In one bug-fixing benchmark, expanding what the skill verified helped agents resolve more tasks. Changes that improved skill selection or adherence alone showed no significant gain in resolution.",
+    whyItMatters: "Skills: Replay a failed repair and record which skill the agent selected, which steps it followed and which requirements its tests covered. Use the first gap you find to decide what to revise.",
+    touches: "Skills",
+    tags: ["skill libraries", "verification scope"],
+  },
+  {
+    id: "rca-benchmark-revised-comparisons",
+    date: "2026-12-16",
+    title: "Can a benchmark correction change which agent wins?",
+    source: "Tianqi Zhang and colleagues",
+    url: "https://arxiv.org/abs/2612.26092v1",
+    summary: "Researchers developed a way to recheck comparisons between root-cause analysis methods after benchmark labels, metrics or logs change. Their verifier uses saved evidence to establish which conclusions still hold and identifies cases that need more records.",
+    whyItMatters: "Evidence: Correct one label in a copy of an incident benchmark and recheck the ranking from saved predictions. If a missing prediction could reverse the result, flag the comparison as unresolved before choosing a new agent.",
+    touches: "Evidence",
+    tags: ["benchmark revisions", "incident diagnosis"],
   },
   {
     id: "codex-exec-json-tool-and-subagent-events",
