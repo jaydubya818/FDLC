@@ -78,6 +78,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["skill libraries", "verification scope"],
   },
   {
+    id: "rca-benchmark-revised-comparisons",
+    date: "2026-12-16",
+    title: "Can a benchmark correction change which agent wins?",
+    source: "Tianqi Zhang and colleagues",
+    url: "https://arxiv.org/abs/2612.26092v1",
+    summary: "Researchers developed a way to recheck comparisons between root-cause analysis methods after benchmark labels, metrics or logs change. Their verifier uses saved evidence to establish which conclusions still hold and identifies cases that need more records.",
+    whyItMatters: "Evidence: Correct one label in a copy of an incident benchmark and recheck the ranking from saved predictions. If a missing prediction could reverse the result, flag the comparison as unresolved before choosing a new agent.",
+    touches: "Evidence",
+    tags: ["benchmark revisions", "incident diagnosis"],
+  },
+  {
     id: "codex-exec-json-tool-and-subagent-events",
     date: "2026-12-15",
     title: "Codex includes more tool and subagent activity in JSON run records",
