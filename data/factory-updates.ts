@@ -67,6 +67,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["remote sessions", "approval policy"],
   },
   {
+    id: "skill-libraries-routing-adherence-scope",
+    date: "2026-12-16",
+    title: "A study separates finding a skill, following it and checking the result",
+    source: "Kishanthan Thangarajah, Boyuan Chen and Ahmed E. Hassan",
+    url: "https://arxiv.org/abs/2612.26833v1",
+    summary: "Researchers tested coding skill libraries in 54 settings. In one bug-fixing benchmark, expanding what the skill verified helped agents resolve more tasks. Changes that improved skill selection or adherence alone showed no significant gain in resolution.",
+    whyItMatters: "Skills: Replay a failed repair and record which skill the agent selected, which steps it followed and which requirements its tests covered. Use the first gap you find to decide what to revise.",
+    touches: "Skills",
+    tags: ["skill libraries", "verification scope"],
+  },
+  {
     id: "codex-exec-json-tool-and-subagent-events",
     date: "2026-12-15",
     title: "Codex includes more tool and subagent activity in JSON run records",
