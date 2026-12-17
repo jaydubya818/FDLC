@@ -34,6 +34,17 @@ export const factoryUpdatesReviewed = "2026-12-16";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
   {
+    id: "openhands-resume-after-tool-removal",
+    date: "2026-12-17",
+    title: "OpenHands can resume a saved conversation after a tool is removed",
+    source: "OpenHands",
+    url: "https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.73.0",
+    summary: "OpenHands SDK 1.73.0 can load a saved system prompt even when a custom tool it references is no longer available. It warns about the missing tool and keeps the original prompt and event history intact.",
+    whyItMatters: "Runtime: Save a conversation with a test tool installed, then restart without it. Verify that the next message succeeds, the original prompt appears once and the agent can only choose tools available after the restart.",
+    touches: "Runtime",
+    tags: ["session recovery", "tool availability"],
+  },
+  {
     id: "warp-versioned-factory-components",
     date: "2026-12-16",
     title: "Warp adds versioned dependencies for factory blueprints and workers",
