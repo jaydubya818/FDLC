@@ -92,13 +92,14 @@ if (tree(before.sha)===tree(expected)) {
     assert.equal(base,expected);
     assert.equal(factoryUpdatesReviewed,dayInChicago());
     const record=recordPath(factoryUpdatesReviewed);
+    const reviewed=git("log","-1","--first-parent","--format=%H","--",record);
+    assert.match(reviewed,/^[0-9a-f]{40}$/);
     verifyMigration({
-      live:before.sha,
-      merges:git("rev-list","--first-parent","--reverse",before.sha+".."+expected).split("\n").filter(Boolean).map(revision=>{
+      live:before.sha, reviewed,
+      merges:git("rev-list","--first-parent","--reverse",reviewed+".."+expected).split("\n").filter(Boolean).map(revision=>{
         const parents=git("show","-s","--format=%P",revision).split(" ");
         return { revision, parents, files:changes(parents[0],revision) };
       }),
-      reviewed:git("log","-1","--first-parent","--format=%H","--",record),
     });
     dailyFiles.push("data/factory-updates.ts",record);
     receipt.migrationOnly=true;

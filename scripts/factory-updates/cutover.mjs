@@ -20,12 +20,16 @@ export function migrationPath(path) {
 // The whole first-parent chain must consist of migration-only merges.
 export function verifyMigration({ live, reviewed, merges }) {
   assert.ok(merges.length, "Expected at least one migration merge");
-  assert.equal(reviewed, live, "Expected today's review at the live revision");
-  let previous = live;
+  // A prior attempt can have moved both aliases before recording its receipt.
+  // Require the live revision on the verified chain starting at today's review.
+  let previous = reviewed;
+  let foundLive = false;
   for (const { revision, parents, files } of merges) {
     assert.equal(parents.length, 2, "Expected a reviewed merge");
-    assert.equal(parents[0], previous, "Migration must follow the live deployment");
+    assert.equal(parents[0], previous, "Broken migration chain");
+    if (previous === live) foundLive = true;
     assert.ok(files.length && files.every(migrationPath), "Unrelated migration changes");
     previous = revision;
   }
+  assert.ok(foundLive, "Live deployment is outside the migration chain");
 }
