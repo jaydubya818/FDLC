@@ -20,8 +20,10 @@ const head=sha(git("rev-parse","HEAD"));
 if (mode==="recover") {
   const cutover=migrationOnly(process.env,head);
   const parent=sha(git("rev-parse","HEAD^1"));
-  const reviewed=cutover ? parent : head;
-  assert.equal(git("log","-1","--first-parent","--format=%H","--",record),reviewed,"Later main changes need a new qualification");
+  // For a paused cutover the release job checks every intervening merge
+  // against the actual production SHA before allowing any staging.
+  const reviewed=sha(git("log","-1","--first-parent","--format=%H","--",record));
+  if (!cutover) assert.equal(reviewed,head,"Later main changes need a new qualification");
   sameMain(head);
   await output({revision:head,base:cutover ? head : parent});
 } else if (mode==="open") {

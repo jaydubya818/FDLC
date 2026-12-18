@@ -94,9 +94,11 @@ if (tree(before.sha)===tree(expected)) {
     const record=recordPath(factoryUpdatesReviewed);
     verifyMigration({
       live:before.sha,
-      parents:git("show","-s","--format=%P",expected).split(" "),
+      merges:git("rev-list","--first-parent","--reverse",before.sha+".."+expected).split("\n").filter(Boolean).map(revision=>{
+        const parents=git("show","-s","--format=%P",revision).split(" ");
+        return { revision, parents, files:changes(parents[0],revision) };
+      }),
       reviewed:git("log","-1","--first-parent","--format=%H","--",record),
-      files:changes(before.sha,expected)
     });
     dailyFiles.push("data/factory-updates.ts",record);
     receipt.migrationOnly=true;

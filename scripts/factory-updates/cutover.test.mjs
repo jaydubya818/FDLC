@@ -21,10 +21,16 @@ test("only a migration merge directly following today's live review can qualify"
   const merge = { parents: ["live", "candidate"], live: "live", reviewed: "live",
     files: [".github/workflows/factory-updates.yml", "scripts/factory-updates/release.mjs",
       "docs/runbooks/factory-updates-daily.md"] };
-  verifyMigration(merge);
+  const check = (...merges) => verifyMigration({ ...merges[0], merges });
+  check(merge);
+  const fix = { ...merge, parents: ["migration", "fix"], files: ["scripts/factory-updates/release.mjs"] };
+  check({ ...merge, revision: "migration" }, fix);
+  assert.throws(() => check(merge, fix));
+  assert.throws(() => check({ ...merge, revision: "migration", files: ["package.json"] }, fix));
+  assert.throws(() => check({ ...merge, revision: "migration" }, { ...fix, files: ["app/page.tsx"] }));
   for (const change of [{ parents: ["live"] }, { live: "other" }, { reviewed: "older" },
     { files: [] }, ...["data/factory-updates.ts", "docs/reviews/other.md", "app/page.tsx",
       "package.json", ".github/workflows/other.yml"].map(path => ({ files: [...merge.files, path] }))]) {
-    assert.throws(() => verifyMigration({ ...merge, ...change }));
+    assert.throws(() => check({ ...merge, ...change }));
   }
 });
