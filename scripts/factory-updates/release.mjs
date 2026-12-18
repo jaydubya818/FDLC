@@ -40,7 +40,9 @@ async function current(id) {
 const wait=ms=>new Promise(done=>setTimeout(done,ms));
 function vc(args) {
   const cli=join(directory,"fdlc-cli","node_modules",".bin","vercel");
-  const res=spawnSync(cli,[...args,"--scope",team,"--token",token],{encoding:"utf8",timeout:900000,maxBuffer:8*1024*1024});
+  // The project link and project-only credential identify the team. An explicit
+  // --scope would require an account lookup unavailable to project credentials.
+  const res=spawnSync(cli,[...args,"--token",token],{encoding:"utf8",timeout:900000,maxBuffer:8*1024*1024});
   if(res.status!==0) throw new Error("Vercel "+args[0]+" failed: "+String(res.stderr||"").replaceAll(token,"[redacted]").slice(-1200));
   return res.stdout.trim();
 }
@@ -48,7 +50,7 @@ function stagePage(id,path) {
   const file=join(directory,"staged-"+(path.replace(/[^a-z]/g,"")||"home")+".html");
   // curl arguments belong after the CLI's own options.
   const cli=join(directory,"fdlc-cli","node_modules",".bin","vercel");
-  const r=spawnSync(cli,["curl",path,"--deployment",id,"--scope",team,"--token",token,"--","--silent","--show-error","--fail","--max-time","45","--output",file],{encoding:"utf8",timeout:100000});
+  const r=spawnSync(cli,["curl",path,"--deployment",id,"--token",token,"--","--silent","--show-error","--fail","--max-time","45","--output",file],{encoding:"utf8",timeout:100000});
   if(r.status!==0) throw new Error("Protected stage request failed on "+path+": "+String(r.stderr||"").replaceAll(token,"[redacted]").slice(-650));
   return readFile(file,"utf8");
 }
@@ -106,8 +108,8 @@ if (tree(before.sha)===tree(expected)) {
   await mkdir(".vercel",{recursive:true});
   await writeFile(".vercel/project.json",JSON.stringify({orgId:team,projectId:project,projectName:"fdlc"}));
   await current(before.id);
-  const submitted=JSON.parse(vc(["deploy","--prod","--skip-domain","--yes","--format","json","--meta","githubCommitSha="+expected,"--meta","githubCommitRef=main","--meta","githubCommitOrg=jaydubya818","--meta","githubCommitRepo=FDLC"]));
-  const stage=await info(submitted.deployment.id);
+  const submitted=JSON.parse(vc(["deploy","--prod","--skip-domain","--yes","--json","--meta","githubCommitSha="+expected,"--meta","githubCommitRef=main","--meta","githubCommitOrg=jaydubya818","--meta","githubCommitRepo=FDLC"]));
+  const stage=await info(submitted.deployment?.id ?? submitted.id);
   assert.equal(stage.sha,expected); assert.equal(stage.autoAssignCustomDomains,false);
   // Match the bytes received by Vercel against the reviewed source for every changed daily file.
   const files=await api("/v6/deployments/"+stage.id+"/files");

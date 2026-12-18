@@ -184,7 +184,7 @@ jobs:
           node-version: '24'
       - run: npm ci
       - name: Install the qualified Vercel CLI outside the release checkout
-        run: npm install --prefix "$RUNNER_TEMP/fdlc-cli" --ignore-scripts --no-audit --no-fund vercel@50.35.0
+        run: npm install --prefix "$RUNNER_TEMP/fdlc-cli" --ignore-scripts --no-audit --no-fund vercel@69.5.1
       - name: Stage production, verify the archive and composed routes, promote and verify both canonical hosts
         run: node scripts/factory-updates/release.mjs
         env:
