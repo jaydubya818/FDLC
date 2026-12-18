@@ -16,11 +16,16 @@ export function migrationPath(path) {
       "docs/runbooks/factory-updates-daily.md"].includes(path);
 }
 
-// A completed daily review can precede the migration PR. Only qualify a
-// migration directly on top of that live review, with no content changes.
-export function verifyMigration({ live, parents, reviewed, files }) {
-  assert.equal(parents.length, 2, "Expected a reviewed merge");
-  assert.equal(parents[0], live, "Migration must follow the live deployment");
+// A completed daily review can precede the migration PR and its fixes.
+// The whole first-parent chain must consist of migration-only merges.
+export function verifyMigration({ live, reviewed, merges }) {
+  assert.ok(merges.length, "Expected at least one migration merge");
   assert.equal(reviewed, live, "Expected today's review at the live revision");
-  assert.ok(files.length && files.every(migrationPath), "Unrelated migration changes");
+  let previous = live;
+  for (const { revision, parents, files } of merges) {
+    assert.equal(parents.length, 2, "Expected a reviewed merge");
+    assert.equal(parents[0], previous, "Migration must follow the live deployment");
+    assert.ok(files.length && files.every(migrationPath), "Unrelated migration changes");
+    previous = revision;
+  }
 }
