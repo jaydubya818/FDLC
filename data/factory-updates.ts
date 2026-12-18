@@ -34,6 +34,28 @@ export const factoryUpdatesReviewed = "2026-12-17";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
   {
+    id: "railway-express-virtual-production-environments",
+    date: "2026-12-17",
+    title: "Railway Express gives each agent a forked copy of production",
+    source: "Railway",
+    url: "https://blog.railway.com/p/railway-express-release",
+    summary: "Railway Express lets an agent work in a Virtual Production Environment, an isolated copy of the services a task needs. Agents build, test, preview, roll out and observe a change, and can open a fix PR if verification fails.",
+    whyItMatters: "Execution: Give an agent a forked environment, then break a worker on purpose. Verify that production stays untouched and that the agent's PR shows the failing check and the fix.",
+    touches: "Execution",
+    tags: ["isolated environments", "agent rollout"],
+  },
+  {
+    id: "linear-code-orbit-issue-to-pull-request",
+    date: "2026-12-17",
+    title: "Linear Code turns issues into tested pull requests with a cloud agent",
+    source: "Linear",
+    url: "https://linear.app/changelog/2026-12-17-orbit-launches",
+    summary: "Linear's Orbit release adds Linear Code, a cloud coding agent that starts from an issue in Linear or Slack and returns a tested pull request. It also adds a Review Agent that checks PRs against the original issue and custom plain-language criteria.",
+    whyItMatters: "Verification: File an issue with explicit acceptance criteria. Verify that the review agent flags a PR that skips one of them before a human approves it.",
+    touches: "Verification",
+    tags: ["issue to PR", "review agents"],
+  },
+  {
     id: "openhands-resume-after-tool-removal",
     date: "2026-12-17",
     title: "OpenHands can resume a saved conversation after a tool is removed",
