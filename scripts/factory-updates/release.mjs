@@ -1,3 +1,4 @@
+import { vercelResponse } from "./response.mjs";
 import { migrationOnly, migrationPath, verifyMigration } from "./cutover.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -19,8 +20,7 @@ const tree=rev=>git("rev-parse",rev+"^{tree}");
 assert.equal(git("rev-parse","HEAD"),expected);
 async function api(path,method="GET") {
   const res=await fetch("https://api.vercel.com"+path+"?teamId="+team,{method,signal:AbortSignal.timeout(45000),headers:{Authorization:"Bearer "+token}});
-  assert.ok(res.ok,"Vercel "+method+" "+path+" returned "+res.status);
-  return res.status===204?null:res.json();
+  return vercelResponse(res,method,path);
 }
 const alias=async host=>{
   const a=await api("/v4/aliases/"+host); assert.equal(a.projectId,project); return a.deploymentId;
