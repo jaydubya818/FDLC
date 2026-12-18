@@ -30,9 +30,20 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-17";
+export const factoryUpdatesReviewed = "2026-12-18";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "openhands-acp-cost-accounting",
+    date: "2026-12-18",
+    title: "OpenHands corrects how it counts the cost of agent sessions",
+    source: "OpenHands",
+    url: "https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.73.1",
+    summary: "OpenHands SDK 1.73.1 accounts for cache and reasoning tokens in Agent Client Protocol cost estimates. It also fixes a case where receiving the same cumulative provider total twice could add an estimate on top of the reported cost.",
+    whyItMatters: "Observability: Replay two identical cost reports from a test provider and check that the recorded total stays the same. Then omit the provider total and verify the estimate against each token category and its rate.",
+    touches: "Observability",
+    tags: ["cost accounting", "Agent Client Protocol"],
+  },
   {
     id: "openhands-resume-after-tool-removal",
     date: "2026-12-17",
@@ -43,6 +54,28 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Runtime: Save a conversation with a test tool installed, then restart without it. Verify that the next message succeeds, the original prompt appears once and the agent can only choose tools available after the restart.",
     touches: "Runtime",
     tags: ["session recovery", "tool availability"],
+  },
+  {
+    id: "warp-reconstructing-agent-evaluations",
+    date: "2026-12-17",
+    title: "Warp uses conversation history to reconstruct coding tasks for evaluation",
+    source: "Warp",
+    url: "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+    summary: "Warp describes how its team pairs a merged pull request with the conversation that led to it. The transcript captures decisions a developer supplied along the way, and the starting commit gives each trial the same code to work from.",
+    whyItMatters: "Evals: Replay a completed task twice from the same commit. Give one run the opening request and the other the clarifications supplied later. Compare both against the same acceptance checks to see which decisions the agent needed help with.",
+    touches: "Evals",
+    tags: ["task replay", "human guidance"],
+  },
+  {
+    id: "tool-unit-upgrades-conversation-history",
+    date: "2026-12-17",
+    title: "Old tool calls can steer an agent toward the wrong unit after an upgrade",
+    source: "Hangyi Zhao",
+    url: "https://arxiv.org/abs/2612.28359v1",
+    summary: "In a controlled study of two models, both often reused an obsolete unit on the first call after a tool changed its contract. This happened even when the new request specified the correct unit. Clearing the prior examples eliminated that error in the study.",
+    whyItMatters: "Context: Change a test tool’s timeout from seconds to milliseconds while keeping the field name. Resume a session containing old calls and check that the first request for two seconds sends 2000. Compare it with a fresh session.",
+    touches: "Context",
+    tags: ["tool contracts", "session history"],
   },
   {
     id: "warp-versioned-factory-components",
