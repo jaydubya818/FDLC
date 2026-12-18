@@ -25,6 +25,11 @@ test("only a migration merge directly following today's live review can qualify"
   check(merge);
   const fix = { ...merge, parents: ["migration", "fix"], files: ["scripts/factory-updates/release.mjs"] };
   check({ ...merge, revision: "migration" }, fix);
+  const prior = { ...merge, revision: "migration" };
+  verifyMigration({live:"migration",reviewed:"live",merges:[prior,fix]});
+  assert.throws(() => verifyMigration({live:"other",reviewed:"live",merges:[prior,fix]}));
+  assert.throws(() => verifyMigration({live:"migration",reviewed:"live",
+    merges:[{...prior,files:["app/page.tsx"]},fix]}));
   assert.throws(() => check(merge, fix));
   assert.throws(() => check({ ...merge, revision: "migration", files: ["package.json"] }, fix));
   assert.throws(() => check({ ...merge, revision: "migration" }, { ...fix, files: ["app/page.tsx"] }));
