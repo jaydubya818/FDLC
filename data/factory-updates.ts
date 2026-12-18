@@ -67,6 +67,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["task replay", "human guidance"],
   },
   {
+    id: "tool-unit-upgrades-conversation-history",
+    date: "2026-12-17",
+    title: "Old tool calls can steer an agent toward the wrong unit after an upgrade",
+    source: "Hangyi Zhao",
+    url: "https://arxiv.org/abs/2612.28359v1",
+    summary: "In a controlled study of two models, both often reused an obsolete unit on the first call after a tool changed its contract. This happened even when the new request specified the correct unit. Clearing the prior examples eliminated that error in the study.",
+    whyItMatters: "Context: Change a test tool’s timeout from seconds to milliseconds while keeping the field name. Resume a session containing old calls and check that the first request for two seconds sends 2000. Compare it with a fresh session.",
+    touches: "Context",
+    tags: ["tool contracts", "session history"],
+  },
+  {
     id: "warp-versioned-factory-components",
     date: "2026-12-16",
     title: "Warp adds versioned dependencies for factory blueprints and workers",
