@@ -1,3 +1,4 @@
+import { migrationOnly } from "./cutover.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { appendFile, mkdtemp, readFile, writeFile } from "node:fs/promises";
@@ -17,10 +18,12 @@ const sameMain = expected => assert.equal(gh("api","repos/"+repository+"/git/ref
 const [mode,input] = process.argv.slice(2);
 const head=sha(git("rev-parse","HEAD"));
 if (mode==="recover") {
-  // Only resume the exact merge at the tip. A later unrelated release must be reconciled independently.
-  assert.equal(git("log","-1","--first-parent","--format=%H","--",record),head,"Later main changes need a new qualification");
+  const cutover=migrationOnly(process.env,head);
+  const parent=sha(git("rev-parse","HEAD^1"));
+  const reviewed=cutover ? parent : head;
+  assert.equal(git("log","-1","--first-parent","--format=%H","--",record),reviewed,"Later main changes need a new qualification");
   sameMain(head);
-  await output({revision:head,base:sha(git("rev-parse","HEAD^1"))});
+  await output({revision:head,base:cutover ? head : parent});
 } else if (mode==="open") {
   sameMain(head);
   const proposal=JSON.parse(await readFile(input,"utf8"));

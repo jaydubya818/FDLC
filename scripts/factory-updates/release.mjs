@@ -1,3 +1,4 @@
+import { migrationOnly, migrationPath, verifyMigration } from "./cutover.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -6,7 +7,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { factoryUpdates, factoryUpdatesReviewed } from "../../data/factory-updates.ts";
 import { child, inspectRoute, publicPage, routes, uploadedSourceDigests, verifyFeed } from "./verify.mjs";
-import { recordPath } from "./apply.mjs";
+import { dayInChicago, recordPath } from "./apply.mjs";
 
 const project="prj_MTztpwHj7IeGwuSMUzdcytLjo6zs", team="team_p8z8exJRTGfOPk1GC9vUOpv3";
 const expected=process.env.REVISION, base=process.env.RESEARCH_BASE, bootstrap=process.env.BOOTSTRAP_SHA||"";
@@ -80,14 +81,26 @@ if (tree(before.sha)===tree(expected)) {
 } else {
   if (bootstrap) {
     assert.ok(process.env.GITHUB_EVENT_NAME==="workflow_dispatch" && bootstrap===base,"Bootstrap requires the approved research base");
-    const allowed=file=>file.startsWith("scripts/factory-updates/") ||
-      [".github/workflows/factory-updates.yml",".github/workflows/ci.yml","docs/runbooks/factory-updates-daily.md"].includes(file);
-    assert.ok(changes(before.sha,base).every(allowed),"Unrelated main changes before migration");
+    assert.ok(changes(before.sha,base).every(migrationPath),"Unrelated main changes before migration");
   } else {
     assert.ok(changes(before.sha,base).every(isDaily),"Unpublished main changes outside the daily feed");
   }
   const dailyFiles=changes(base,expected);
-  assert.ok(dailyFiles.includes(recordPath(factoryUpdatesReviewed)) && dailyFiles.every(isDaily),"Candidate scope changed");
+  if (migrationOnly(process.env,expected)) {
+    assert.equal(base,expected);
+    assert.equal(factoryUpdatesReviewed,dayInChicago());
+    const record=recordPath(factoryUpdatesReviewed);
+    verifyMigration({
+      live:before.sha,
+      parents:git("show","-s","--format=%P",expected).split(" "),
+      reviewed:git("log","-1","--first-parent","--format=%H","--",record),
+      files:changes(before.sha,expected)
+    });
+    dailyFiles.push("data/factory-updates.ts",record);
+    receipt.migrationOnly=true;
+  } else {
+    assert.ok(dailyFiles.includes(recordPath(factoryUpdatesReviewed)) && dailyFiles.every(isDaily),"Candidate scope changed");
+  }
   assert.equal((JSON.parse(await readFile("vercel.json","utf8"))).git.deploymentEnabled.main,false);
   assert.equal(git("status","--porcelain"),"","Release checkout must be clean");
   await mkdir(".vercel",{recursive:true});
