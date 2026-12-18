@@ -56,6 +56,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     tags: ["session recovery", "tool availability"],
   },
   {
+    id: "warp-reconstructing-agent-evaluations",
+    date: "2026-12-17",
+    title: "Warp uses conversation history to reconstruct coding tasks for evaluation",
+    source: "Warp",
+    url: "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+    summary: "Warp describes how its team pairs a merged pull request with the conversation that led to it. The transcript captures decisions a developer supplied along the way, and the starting commit gives each trial the same code to work from.",
+    whyItMatters: "Evals: Replay a completed task twice from the same commit. Give one run the opening request and the other the clarifications supplied later. Compare both against the same acceptance checks to see which decisions the agent needed help with.",
+    touches: "Evals",
+    tags: ["task replay", "human guidance"],
+  },
+  {
     id: "warp-versioned-factory-components",
     date: "2026-12-16",
     title: "Warp adds versioned dependencies for factory blueprints and workers",
