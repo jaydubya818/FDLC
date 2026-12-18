@@ -30,7 +30,7 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-17";
+export const factoryUpdatesReviewed = "2026-12-18";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
   {
