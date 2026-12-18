@@ -47,6 +47,12 @@ jobs:
           PR_EXPIRY: ${{ vars.FDLC_PR_TOKEN_EXPIRES_ON }}
           VERCEL_EXPIRY: ${{ vars.FDLC_VERCEL_TOKEN_EXPIRES_ON }}
 
+      - name: Report paused publishing separately from renewal checks
+        if: github.event_name == 'schedule' && vars.FDLC_DAILY_CLOUD_ACTIVE != 'true'
+        run: |
+          echo "::warning::Daily publishing is paused. Only renewal checks ran."
+          echo "Publishing is paused. No research or release ran." >> "$GITHUB_STEP_SUMMARY"
+
   research:
     if: github.event_name != 'schedule' || vars.FDLC_DAILY_CLOUD_ACTIVE == 'true'
     runs-on: ubuntu-24.04
@@ -111,7 +117,7 @@ jobs:
     steps:
       - name: Check protected credentials before changing the repository
         env:
-          SOURCE_READY: ${{ needs.research.outputs.recorded == 'true' || secrets.FDLC_PR_TOKEN != '' }}
+          SOURCE_READY: ${{ secrets.FDLC_PR_TOKEN != '' }}
           RELEASE_READY: ${{ secrets.FDLC_VERCEL_TOKEN != '' }}
         run: |
           if [[ "$SOURCE_READY" != true || "$RELEASE_READY" != true ]]; then
@@ -129,6 +135,8 @@ jobs:
         id: recover
         run: node scripts/factory-updates/source.mjs recover
         env:
+          BOOTSTRAP_SHA: ${{ inputs.bootstrap_sha }}
+          CLOUD_ACTIVE: ${{ vars.FDLC_DAILY_CLOUD_ACTIVE }}
           GH_TOKEN: ${{ github.token }}
       - if: needs.research.outputs.recorded == 'false'
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
@@ -183,6 +191,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERCEL_TOKEN: ${{ secrets.FDLC_VERCEL_TOKEN }}
           BOOTSTRAP_SHA: ${{ inputs.bootstrap_sha }}
+          CLOUD_ACTIVE: ${{ vars.FDLC_DAILY_CLOUD_ACTIVE }}
           RESEARCH_BASE: ${{ needs.source.outputs.base }}
           REVISION: ${{ needs.source.outputs.revision }}
       - if: always()
