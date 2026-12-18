@@ -34,6 +34,17 @@ export const factoryUpdatesReviewed = "2026-12-17";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
   {
+    id: "openhands-acp-cost-accounting",
+    date: "2026-12-18",
+    title: "OpenHands corrects how it counts the cost of agent sessions",
+    source: "OpenHands",
+    url: "https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.73.1",
+    summary: "OpenHands SDK 1.73.1 accounts for cache and reasoning tokens in Agent Client Protocol cost estimates. It also fixes a case where receiving the same cumulative provider total twice could add an estimate on top of the reported cost.",
+    whyItMatters: "Observability: Replay two identical cost reports from a test provider and check that the recorded total stays the same. Then omit the provider total and verify the estimate against each token category and its rate.",
+    touches: "Observability",
+    tags: ["cost accounting", "Agent Client Protocol"],
+  },
+  {
     id: "openhands-resume-after-tool-removal",
     date: "2026-12-17",
     title: "OpenHands can resume a saved conversation after a tool is removed",
