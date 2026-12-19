@@ -30,7 +30,7 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-18";
+export const factoryUpdatesReviewed = "2026-12-19";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
   {
@@ -43,6 +43,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Observability: Replay two identical cost reports from a test provider and check that the recorded total stays the same. Then omit the provider total and verify the estimate against each token category and its rate.",
     touches: "Observability",
     tags: ["cost accounting", "Agent Client Protocol"],
+  },
+  {
+    id: "aws-kiro-introduces-approve-for-me-to-balance-safety-and-auton-5db6fe",
+    date: "2026-12-17",
+    title: "AWS Kiro Introduces 'Approve for Me' to Balance Safety and Autonomy in Agent Permissions",
+    source: "AWS Kiro",
+    url: "https://kiro.dev/blog/balancing-safety-autonomy/",
+    summary: "AWS Kiro introduces 'approve for me,' a permission policy that routes routine actions to a safety classifier using an LLM to assess safety before execution. This allows users to maintain autonomy while preserving safeguards—only actions the classifier deems unsafe are blocked, and uncertain cases prompt user review. The system prioritizes user-defined rules over classifier decisions, ensuring safety does not override user intent.",
+    whyItMatters: "Approval: The policy enables a more efficient workflow by eliminating repetitive permission prompts for safe, routine actions, while maintaining oversight for potentially risky operations. It introduces a layered decision model: rules first, then classifier evaluation, with fallbacks to user prompts when uncertainty or errors arise.",
+    touches: "Approval",
+    tags: ["agent permissions","safety classifier","autonomy and safety balance"],
   },
   {
     id: "openhands-resume-after-tool-removal",
