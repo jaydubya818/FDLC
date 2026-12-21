@@ -30,9 +30,20 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-19";
+export const factoryUpdatesReviewed = "2026-12-21";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "langchain-deep-agents-improves-context-doctor-with-token-and-s-5a2b51",
+    date: "2026-12-21",
+    title: "LangChain Deep Agents Improves Context Doctor with Token and Section Counting",
+    source: "LangChain",
+    url: "https://github.com/langchain-ai/deepagents/releases/tag/deepagents-code%3D%3D0.2.28",
+    summary: "Deep Agents 0.2.28 introduces precise cost tracking in `/context-doctor` by counting actual requests sent and using OpenAI's tokenizer for accurate section counts, enabling better auditability of agent session costs in fresh sessions.",
+    whyItMatters: "Agents: Developers can now verify actual token usage and prompt structure in real sessions, improving transparency and cost control during agent execution.",
+    touches: "Agents",
+    tags: ["cost-auditing","prompt-engineering","agent-transparency"],
+  },
   {
     id: "openhands-acp-cost-accounting",
     date: "2026-12-18",
