@@ -30,7 +30,7 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-21";
+export const factoryUpdatesReviewed = "2026-12-22";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
   {
@@ -43,6 +43,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Agents: Developers can now verify actual token usage and prompt structure in real sessions, improving transparency and cost control during agent execution.",
     touches: "Agents",
     tags: ["cost-auditing","prompt-engineering","agent-transparency"],
+  },
+  {
+    id: "logs-are-critical-for-root-cause-localization-in-production-fa-c6fb68",
+    date: "2026-12-20",
+    title: "Logs Are Critical for Root-Cause Localization in Production Failures",
+    source: "Yuvraj Sehgal and colleagues",
+    url: "https://arxiv.org/abs/2612.32895v1",
+    summary: "A study by Yuvraj Sehgal and colleagues shows that full logs—especially server-side tracebacks—dramatically improve root-cause localization when reports are thin. In OpenStack faults with only client-side error reports, service logs increased top-1 accuracy from 6% to 48%, primarily through server-side tracebacks. This highlights that logs provide essential context beyond what is reported in error messages.",
+    whyItMatters: "Agents: When issue reports are minimal, full runtime logs—particularly from backend services—can be essential for accurate root-cause identification. A simple check: in a production log, verify that error messages are accompanied by full stack traces, not just a line number or method name.",
+    touches: "Agents",
+    tags: ["root-cause","logging","agent-governance"],
   },
   {
     id: "openhands-acp-cost-accounting",
