@@ -30,9 +30,42 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-22";
+export const factoryUpdatesReviewed = "2026-12-24";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "agentic-code-convergence-as-a-correctness-signal-in-real-world-7690ae",
+    date: "2026-12-23",
+    title: "Agentic Code Convergence as a Correctness Signal in Real-World Bug Fixes",
+    source: "Aayush Garg and colleagues",
+    url: "https://arxiv.org/abs/2612.38770v1",
+    summary: "Running an agentic code generator multiple times and observing when it converges on the same output—measured by both semantic (test outcomes) and syntactic (code patch) similarity—can serve as a strong indicator of correctness. For large-language models, this approach achieves up to 76.3% correctness on real-world GitHub bugs, with performance dropping for smaller models. The signal is strongest for easy and medium difficulty bugs, suggesting convergence is a practical, test-complementary method for validating code fixes without full test suites.",
+    whyItMatters: "Agents: A software delivery system can use convergence across multiple runs of an agent to validate patch correctness, reducing reliance on full test suites. This enables faster feedback loops and more reliable agent outputs in production workflows.",
+    touches: "Agents",
+    tags: ["code correctness","agent convergence","LLM reliability"],
+  },
+  {
+    id: "shared-factory-components-enable-organizational-knowledge-ampl-d9fb19",
+    date: "2026-12-22",
+    title: "Shared Factory Components Enable Organizational Knowledge Amplification",
+    source: "Warp",
+    url: "https://www.warp.dev/blog/shared-factory-components",
+    summary: "Teams can now publish and maintain reusable, versioned factory components—such as blueprints, workers, and skills—in GitHub, GitLab, or Azure DevOps. When a component is improved, all factories using it inherit the update, turning local engineering insights into scalable organizational improvements. Each factory controls update adoption via branch tracking or pinned commits, enabling safe, staged rollouts.",
+    whyItMatters: "Approval: A shared foundation for factory components allows improvements to compound across teams. A better review worker or routing strategy benefits every factory that uses it, without requiring replication.",
+    touches: "Approval",
+    tags: ["software factory","shared components","knowledge amplification"],
+  },
+  {
+    id: "production-engineering-benchmark-peb-real-world-agent-performa-edec36",
+    date: "2026-12-22",
+    title: "Production Engineering Benchmark (PEB): Real-World Agent Performance in Live Systems",
+    source: "Shrey Dubey and colleagues",
+    url: "https://arxiv.org/abs/2612.37838v1",
+    summary: "The Production Engineering Benchmark (PEB) introduces a live-system evaluation framework where AI agents perform real-world engineering tasks on running production systems. Unlike traditional benchmarks, PEB requires agents to ship changes through git and formal deployment pipelines, and their outcomes are verified by replaying production behavior—such as restarts and late data—rather than relying on agent self-reporting. Only Gemini 4 Neon achieved correct, safe outcomes with no serious harm in over half of its runs, highlighting the gap between theoretical performance and real-world safety.",
+    whyItMatters: "Intent: This benchmark establishes a new standard for evaluating AI agents in production environments by emphasizing real deployment workflows, safety verification through production replay, and harm measurement. It shows that even top-performing models fail to consistently deliver safe, correct changes in live systems.",
+    touches: "Intent",
+    tags: ["production safety","agent deployment","real-world evaluation"],
+  },
   {
     id: "langchain-deep-agents-improves-context-doctor-with-token-and-s-5a2b51",
     date: "2026-12-21",
