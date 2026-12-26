@@ -30,9 +30,31 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-22";
+export const factoryUpdatesReviewed = "2026-12-26";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "shared-factory-components-enable-organizational-knowledge-ampl-d9fb19",
+    date: "2026-12-22",
+    title: "Shared Factory Components Enable Organizational Knowledge Amplification",
+    source: "Warp",
+    url: "https://www.warp.dev/blog/shared-factory-components",
+    summary: "Teams can now publish and maintain reusable, versioned factory components—such as blueprints, workers, and skills—in GitHub, GitLab, or Azure DevOps. When a component is improved, all factories using it inherit the update, turning local engineering insights into scalable organizational improvements. Each factory controls update adoption via branch tracking or pinned commits, enabling safe, staged rollouts.",
+    whyItMatters: "Approval: A shared component library allows engineering teams to compound improvements across the organization, with every new factory building on prior work. This enables faster innovation and reduces duplication of effort.",
+    touches: "Approval",
+    tags: ["software factory","knowledge sharing","agent orchestration"],
+  },
+  {
+    id: "aws-kiro-introduces-enterprise-managed-authorization-ema-for-s-7753e7",
+    date: "2026-12-21",
+    title: "AWS Kiro Introduces Enterprise-Managed Authorization (EMA) for Single Sign-On to Multiple MCP Servers",
+    source: "AWS Kiro",
+    url: "https://kiro.dev/blog/one-sign-in-mcp-servers/",
+    summary: "Developers can now sign in once to access multiple cloud tools and issue trackers via Kiro, with authorization handled centrally through the organization’s identity provider. This eliminates repetitive sign-ins and aligns with existing access policies, reducing friction and improving security consistency across tools.",
+    whyItMatters: "Agents: EMA enables end-to-end task execution across services without individual authentication, while maintaining policy enforcement and access control at the system level.",
+    touches: "Agents",
+    tags: ["authentication","enterprise security","agent access governance"],
+  },
   {
     id: "langchain-deep-agents-improves-context-doctor-with-token-and-s-5a2b51",
     date: "2026-12-21",
@@ -65,6 +87,17 @@ export const factoryUpdates: readonly FactoryUpdate[] = [
     whyItMatters: "Observability: Replay two identical cost reports from a test provider and check that the recorded total stays the same. Then omit the provider total and verify the estimate against each token category and its rate.",
     touches: "Observability",
     tags: ["cost accounting", "Agent Client Protocol"],
+  },
+  {
+    id: "validation-agent-in-kiro-uses-functional-task-alignment-to-cat-41fc8c",
+    date: "2026-12-17",
+    title: "Validation Agent in Kiro Uses Functional Task Alignment to Catch Missed Requirements",
+    source: "AWS Kiro",
+    url: "https://kiro.dev/blog/validation-agent/",
+    summary: "Kiro’s new validation agent breaks down requests into discrete claims and checks each one with concrete, deterministic evidence—such as shell commands or code searches—instead of relying on model assumptions. It draws expected values from the original request, not current output, ensuring correctness even when code is wrong. This method prevents partial or dropped requirements from passing, offering a more reliable way to verify that all aspects of a request are met.",
+    whyItMatters: "Agents: A single change that only partially fulfills a request will fail validation if any requirement is missed, because each claim is independently verified with evidence. This prevents 'mostly-done' changes from being accepted as complete.",
+    touches: "Agents",
+    tags: ["agent validation","functional task alignment","requirement verification"],
   },
   {
     id: "aws-kiro-introduces-approve-for-me-to-balance-safety-and-auton-5db6fe",
