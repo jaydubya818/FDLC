@@ -30,9 +30,42 @@ export type FactoryUpdate = {
   guideReading?: { href: string; label: string };
 };
 
-export const factoryUpdatesReviewed = "2026-12-22";
+export const factoryUpdatesReviewed = "2026-12-30";
 
 export const factoryUpdates: readonly FactoryUpdate[] = [
+  {
+    id: "ghostrepo-reveals-90-of-repository-disclosure-from-unmentioned-255061",
+    date: "2026-12-28",
+    title: "GhostRepo Reveals 90% of Repository Disclosure from Unmentioned File Names",
+    source: "Yi Sun and colleagues",
+    url: "https://arxiv.org/abs/2612.45632v1",
+    summary: "A new benchmark called GhostRepo shows that even when a code fix doesn’t mention a file or definition, the model still retains over 90% of the disclosure from repository identifiers. This reveals how much sensitive code structure is exposed through agent sessions, even when not directly referenced.",
+    whyItMatters: "Agents: The presence of file paths and definitions in agent sessions—regardless of whether they are used in a specific fix—can leak critical repository structure. This means teams must carefully audit what data is shared and how sessions are linked over time.",
+    touches: "Agents",
+    tags: ["repository disclosure","agent session leakage","code structure exposure"],
+  },
+  {
+    id: "shared-factory-components-enable-organizational-knowledge-ampl-d9fb19",
+    date: "2026-12-22",
+    title: "Shared Factory Components Enable Organizational Knowledge Amplification",
+    source: "Warp",
+    url: "https://www.warp.dev/blog/shared-factory-components",
+    summary: "Teams can now publish and maintain reusable, versioned factory components—such as blueprints, workers, and skills—in GitHub, GitLab, or Azure DevOps. When a component is improved, all factories using it inherit the update, turning local engineering insights into scalable organizational improvements. Each factory controls update adoption via branch tracking or pinned commits, enabling safe, staged rollouts.",
+    whyItMatters: "Approval: A shared component library allows improvements to compound across teams. For example, a better review worker or routing strategy benefits every factory that uses it, without requiring replication.",
+    touches: "Approval",
+    tags: ["software factory","shared components","knowledge amplification"],
+  },
+  {
+    id: "aws-kiro-introduces-enterprise-managed-authorization-ema-for-s-7753e7",
+    date: "2026-12-21",
+    title: "AWS Kiro Introduces Enterprise-Managed Authorization (EMA) for Single Sign-On to Multiple MCP Servers",
+    source: "AWS Kiro",
+    url: "https://kiro.dev/blog/one-sign-in-mcp-servers/",
+    summary: "Developers can now sign in once to access multiple cloud tools and issue trackers via Kiro, with authorization handled centrally through the organization’s identity provider. This eliminates repetitive sign-ins and aligns tool access with existing security policies.",
+    whyItMatters: "Agents: EMA reduces friction in multi-tool investigations and improves compliance by centralizing access control, while preserving per-service permission enforcement.",
+    touches: "Agents",
+    tags: ["authentication","enterprise security","agent access governance"],
+  },
   {
     id: "langchain-deep-agents-improves-context-doctor-with-token-and-s-5a2b51",
     date: "2026-12-21",
